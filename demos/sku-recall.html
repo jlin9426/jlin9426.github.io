@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKU 迁出追回看板 · 演示版</title>
+<style>
+:root{
+  --jd:#8C1D2F; --jd-d:#6E1424; --jd-l:#F6E9EB;
+  --ink:#1F2329; --ink2:#4E5969; --ink3:#86909C;
+  --line:#E5E6EB; --bg:#F5F6F8; --card:#FFFFFF;
+  --p1:#8C1D2F; --p1bg:#F6E9EB;
+  --p2:#D6820A; --p2bg:#FFF7E8;
+  --p3:#86909C; --p3bg:#F7F8FA;
+  --ok:#00A870; --okbg:#E8F8F2;
+  --blue:#155BD4; --bluebg:#EDF3FE;
+  --r:8px; --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:13px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+/* 演示水印 */
+#wm{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+  background-image:repeating-linear-gradient(-30deg,transparent,transparent 130px,rgba(0,0,0,.6) 130px,rgba(0,0,0,.6) 131px);}
+#wm span{position:absolute;font-size:15px;color:#000;white-space:nowrap;transform:rotate(-30deg);font-weight:700}
+.wrap{max-width:1680px;margin:0 auto;padding:14px 18px 60px}
+.demo-note{margin-top:10px;background:#FFF7E8;color:#8A5A00;border:1px solid #F5D9A8;border-radius:8px;padding:9px 14px;font-size:12.5px}
+
+/* 顶栏 */
+.top{background:linear-gradient(100deg,var(--jd),var(--jd-d));color:#fff;border-radius:var(--r);
+  padding:16px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:var(--sh)}
+.top h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+.top .meta{font-size:12px;opacity:.9;flex:1;min-width:240px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:6px;padding:7px 14px;font-size:12.5px;cursor:pointer;
+  font-family:inherit;font-weight:600;transition:.15s;white-space:nowrap}
+.btn-w{background:#fff;color:var(--jd)}
+.btn-w:hover{background:#F3DDE1}
+.btn-o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn-o:hover{background:rgba(255,255,255,.28)}
+.btn-s{background:#fff;color:var(--ink2);border:1px solid var(--line);padding:5px 11px;font-weight:500}
+.btn-s:hover{border-color:var(--jd);color:var(--jd)}
+
+/* 工具条 */
+.bar{background:var(--card);border-radius:var(--r);padding:10px 14px;margin-top:12px;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:var(--sh)}
+.seg{display:inline-flex;background:var(--bg);border-radius:6px;padding:2px}
+.seg button{border:0;background:transparent;padding:6px 15px;border-radius:5px;cursor:pointer;
+  font-size:12.5px;font-family:inherit;color:var(--ink2);font-weight:600}
+.seg button.on{background:var(--jd);color:#fff}
+.fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1}
+select,input[type=search],input[type=text],textarea,select.tsel{
+  font-family:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;color:var(--ink);outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--jd)}
+input[type=search]{min-width:210px}
+.tag{background:var(--jd-l);color:var(--jd);border-radius:20px;padding:3px 10px;font-size:11.5px;
+  font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.tag b{cursor:pointer;opacity:.6}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.kpi{background:var(--card);border-radius:var(--r);padding:13px 15px;box-shadow:var(--sh);border-top:3px solid transparent}
+.kpi.k0{border-top-color:var(--jd)} .kpi.k1{border-top-color:var(--jd)}
+.kpi .l{font-size:11.5px;color:var(--ink3);font-weight:600}
+.kpi .v{font-size:23px;font-weight:700;line-height:1.25;margin-top:3px;letter-spacing:-.5px}
+.kpi.k0 .v,.kpi.k1 .v{color:var(--jd)}
+.kpi .d{font-size:11px;color:var(--ink3);margin-top:1px}
+.kpi .d.up{color:var(--jd);font-weight:600}
+
+/* 通用卡片 */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-top:12px}
+.card>h2{font-size:14px;padding:13px 16px 0;font-weight:700;display:flex;align-items:center;gap:8px}
+.card>h2 .sub{font-size:11.5px;color:var(--ink3);font-weight:500}
+.card>.bd{padding:12px 16px 16px}
+.bar-mark{width:3px;height:14px;background:var(--jd);border-radius:2px;display:inline-block}
+
+/* 告警 */
+.alerts{display:flex;flex-direction:column;gap:7px}
+.al{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border-radius:6px;font-size:12.5px;cursor:pointer;border:1px solid transparent}
+.al:hover{border-color:currentColor}
+.al.hi{background:var(--p1bg);color:var(--p1)} .al.md{background:var(--p2bg);color:var(--p2)}
+.al .ic{font-weight:700} .al .tx{color:var(--ink);flex:1}
+.al .n{font-weight:700}
+
+/* 结论 */
+.concl{background:var(--jd-l);border-left:3px solid var(--jd);border-radius:6px;padding:12px 14px;
+  font-size:13px;line-height:1.8;position:relative}
+
+/* 排行条 */
+.rank{display:flex;flex-direction:column;gap:7px}
+.rk{display:grid;grid-template-columns:96px 1fr 118px;gap:10px;align-items:center;cursor:pointer;
+  padding:4px 6px;border-radius:5px}
+.rk:hover{background:var(--bg)}
+.rk.sel{background:var(--jd-l);outline:1px solid var(--jd)}
+.rk .nm{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .tr{background:var(--bg);border-radius:4px;height:20px;overflow:hidden;position:relative}
+.rk .fi{height:100%;border-radius:4px;transition:width .3s}
+.rk .vv{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.rk .vv b{color:var(--ink)}
+
+/* 趋势 */
+.trend{display:flex;gap:8px;align-items:flex-end;min-height:150px;padding-top:8px;overflow-x:auto}
+.td{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.td:hover .tb{filter:brightness(1.12)}
+.tb{width:100%;max-width:56px;background:linear-gradient(180deg,var(--jd),#B4485A);border-radius:4px 4px 0 0;min-height:3px;transition:.2s}
+.td.sel .tb{background:linear-gradient(180deg,#4F0E1A,var(--jd))}
+.tv{font-size:11.5px;font-weight:700;color:var(--jd);font-variant-numeric:tabular-nums}
+.tl{font-size:11px;color:var(--ink3);text-align:center;line-height:1.35}
+.tl b{color:var(--ink2);display:block;font-size:11.5px}
+
+/* 表格 */
+.tbwrap{overflow-x:auto;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:#4A4F58;color:#fff;font-weight:600;text-align:left;padding:9px 10px;
+  white-space:nowrap;position:sticky;top:0;z-index:2;font-size:12px}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.ctr,td.ctr{text-align:center}
+th.srt{cursor:pointer;user-select:none} th.srt:hover{background:#5A606B}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:#FAFBFC}
+tr.r1{background:var(--p1bg)} tr.r1:hover{background:#F3DDE1}
+tr.r2{background:var(--p2bg)} tr.r2:hover{background:#FFF1D6}
+.pri{font-weight:700;font-size:11.5px;white-space:nowrap}
+.pri.p1{color:var(--p1)} .pri.p2{color:var(--p2)} .pri.p3{color:var(--p3)}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.bu{background:var(--p1bg);color:var(--p1)}
+.pill.new{background:var(--okbg);color:var(--ok)}
+.pill.tm{background:var(--bluebg);color:var(--blue)}
+.mut{color:var(--ink3)} .nowrap{white-space:nowrap}
+.clip{max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip2{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tfoot td{background:#F2F3F5;font-weight:700;border-top:2px solid #4A4F58;border-bottom:0}
+
+/* 跟进 */
+.tsel{padding:4px 6px;font-size:11.5px;border-radius:5px;font-weight:600;cursor:pointer}
+.st0{background:#F7F8FA;color:var(--ink3);border-color:var(--line)}
+.st1{background:var(--bluebg);color:var(--blue);border-color:#BBD3F7}
+.st2{background:var(--okbg);color:var(--ok);border-color:#A9E5CE}
+.st3{background:var(--p1bg);color:var(--p1);border-color:#F5B9BF}
+.st4{background:var(--okbg);color:#0A7A52;border-color:#A9E5CE}
+.note{width:100%;min-height:30px;resize:vertical;font-size:12px;padding:5px 7px}
+
+/* 空态 / 抽屉 */
+.empty{text-align:center;padding:60px 20px;color:var(--ink3)}
+.empty h3{font-size:16px;color:var(--ink2);margin-bottom:8px}
+.empty .big{font-size:38px;margin-bottom:10px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:34px;margin:18px auto;max-width:520px;
+  cursor:pointer;transition:.2s;background:var(--card)}
+.drop:hover,.drop.on{border-color:var(--jd);background:var(--jd-l)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:10px;max-width:720px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.modal h3{padding:16px 20px;border-bottom:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.modal .mb{padding:16px 20px}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.x{cursor:pointer;color:var(--ink3);font-size:20px;line-height:1;border:0;background:0}
+#talk{width:100%;min-height:300px;font-family:"Microsoft YaHei",monospace;font-size:12.5px;line-height:1.75}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 20px;border-radius:6px;font-size:13px;z-index:2000;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{text-align:center;color:var(--ink3);font-size:11.5px;padding:20px 0 0}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:12px;align-items:start}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  body{background:#fff}.top .acts,.bar,.btn{display:none!important}
+  .card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
+  #wm{opacity:.07}
+}
+</style>
+</head>
+<body>
+<div id="wm"></div>
+<div class="wrap">
+
+  <div class="top">
+    <h1>SKU 迁出追回看板 · 演示版</h1>
+    <div class="meta" id="topMeta">尚未导入数据</div>
+    <div class="acts">
+      <button class="btn btn-o" onclick="exportCsv()">导出当前筛选</button>
+      <button class="btn btn-o" onclick="wipe()">恢复演示数据</button>
+    </div>
+  </div>
+  <div class="demo-note">演示版：页面数据均由程序随机生成，人员、品牌、商家、金额都是虚构的，与任何真实公司无关。可以点筛选、排行、风险提示、“话术”按钮体验；跟进状态只保存在你自己的浏览器里。</div>
+  <input type="file" id="file" accept=".csv,.txt" multiple hidden>
+
+  <div id="main" hidden>
+    <div class="bar">
+      <div class="seg" id="segView">
+        <button data-v="cumu" class="on">累计</button>
+        <button data-v="day">当日</button>
+        <button data-v="range">指定日期</button>
+      </div>
+      <select id="fDate" hidden></select>
+      <div class="fl">
+        <select id="fBu"></select>
+        <select id="fGroup"></select>
+        <select id="fType"></select>
+        <select id="fPri"></select>
+        <select id="fStatus"></select>
+        <input type="search" id="fKw" placeholder="搜索 SKU / 商品 / 品牌 / 商家…">
+        <span id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+        <button class="btn btn-s" onclick="resetFilters()">重置</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card" id="alertCard" hidden>
+      <h2><i class="bar-mark"></i>风险提示 <span class="sub" id="alertSub"></span></h2>
+      <div class="bd"><div class="alerts" id="alerts"></div></div>
+    </div>
+
+    <div class="card">
+      <h2><i class="bar-mark"></i>追回结论
+        <button class="btn btn-s" style="margin-left:auto" onclick="copyText(document.getElementById('concl').innerText,'结论已复制')">复制</button>
+      </h2>
+      <div class="bd"><div class="concl" id="concl"></div></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2><i class="bar-mark"></i>接收人排行 <span class="sub">按年至今销售额 · 点击可筛选</span></h2>
+        <div class="bd"><div class="rank" id="rank"></div></div>
+      </div>
+      <div class="card">
+        <h2><i class="bar-mark"></i>每日迁出趋势 <span class="sub">柱高=当日金额 · 点击切到当日</span></h2>
+        <div class="bd"><div class="trend" id="trend"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><i class="bar-mark"></i>按接收人汇总（谁拿了我们的品）
+        <span class="sub" id="aggSub"></span></h2>
+      <div class="bd tbwrap"><table id="tAgg"></table></div>
+    </div>
+
+    <div class="card">
+      <h2><i class="bar-mark"></i>SKU 明细 <span class="sub" id="detSub"></span></h2>
+      <div class="bd tbwrap"><table id="tDet"></table></div>
+    </div>
+  </div>
+
+  <div id="empty" class="empty">
+    <div class="big">📥</div>
+    <h3>还没有数据</h3>
+    <p>演示数据加载中…</p>
+    <p class="mut" style="margin-top:6px">支持一次选多个文件 · 重复导入不会重复计数 · 数据只存在你本机浏览器里</p>
+    <div class="drop" id="drop">
+      <div style="font-size:30px">＋</div>
+      <div style="margin-top:6px;font-weight:600">点击选择 或 拖拽 CSV 到这里</div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3><span id="mTitle">沟通话术</span><button class="x" onclick="closeModal()">×</button></h3>
+    <div class="mb"><textarea id="talk"></textarea></div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="closeModal()">关闭</button>
+      <button class="btn btn-w" style="background:var(--jd);color:#fff"
+        onclick="copyText(document.getElementById('talk').value,'话术已复制，可直接粘贴')">复制话术</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+ * SKU 迁出追回看板  ·  单文件本地版（演示版，内置虚构数据）
+ * 分四层，上服务器时只改 LAYER 1，其余不动。
+ * ============================================================ */
+
+/* ============================================================
+ * LAYER 0 · 配置
+ * ==========================================================*/
+const CONFIG = {
+  MODE: 'local',              // 'local' | 'server'   ← 上服务器改这里
+  API_BASE: '',
+  OWN_GROUP: '本组（示例）',      // 本组名（只统计从这里迁出的）
+  P1: 100000,                 // P1 阈值：年至今销售额 ≥ 10万
+  OWN_BU: '本部门（示例）',
+  DB: 'sku_recall_demo_v2', VER: 1
+};
+
+const STATUS = [
+  {v:'0', t:'未沟通',   c:'st0'},
+  {v:'1', t:'沟通中',   c:'st1'},
+  {v:'2', t:'已同意归还', c:'st2'},
+  {v:'3', t:'已拒绝',   c:'st3'},
+  {v:'4', t:'已归还',   c:'st4'}
+];
+const stText = v => (STATUS.find(s=>s.v===String(v))||STATUS[0]).t;
+const stCls  = v => (STATUS.find(s=>s.v===String(v))||STATUS[0]).c;
+
+/* ============================================================
+ * LAYER 1 · 数据源适配层  ★ 唯一的迁移接缝 ★
+ * 接口全异步。服务器版只需实现同名方法，上层零改动。
+ *   RecordStore : list() / ingest(rows) / clear() / meta()
+ *   TrackStore  : all() / set(key,obj) / clear()
+ * ==========================================================*/
+
+/* --- 底层 KV：优先 IndexedDB，file:// 下若不可用自动降级 localStorage --- */
+const KV = (() => {
+  let db = null, mode = 'idb';
+  const LS = k => 'skurecall_demo2_' + k;
+  async function open(){
+    if (db || mode === 'ls') return;
+    try {
+      db = await new Promise((res, rej) => {
+        const rq = indexedDB.open(CONFIG.DB, CONFIG.VER);
+        rq.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('records')) d.createObjectStore('records');
+          if (!d.objectStoreNames.contains('tracking')) d.createObjectStore('tracking');
+        };
+        rq.onsuccess = e => res(e.target.result);
+        rq.onerror   = () => rej(rq.error);
+        rq.onblocked = () => rej(new Error('blocked'));
+        setTimeout(() => rej(new Error('timeout')), 2500);
+      });
+    } catch (e) { mode = 'ls'; db = null; }
+  }
+  const tx = (t, m) => db.transaction(t, m).objectStore(t);
+  return {
+    get mode(){ return mode; },
+    async readAll(table){
+      await open();
+      if (mode === 'ls') { try { return JSON.parse(localStorage.getItem(LS(table)) || '{}'); } catch(e){ return {}; } }
+      return new Promise(res => {
+        const o = tx(table,'readonly'), out = {}, rq = o.openCursor();
+        rq.onsuccess = e => { const c = e.target.result;
+          if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+        rq.onerror = () => res(out);
+      });
+    },
+    async writeMany(table, obj){
+      await open();
+      if (mode === 'ls') {
+        const cur = await this.readAll(table);
+        Object.assign(cur, obj);
+        localStorage.setItem(LS(table), JSON.stringify(cur));
+        return;
+      }
+      return new Promise((res, rej) => {
+        const t = db.transaction(table,'readwrite'), o = t.objectStore(table);
+        for (const k in obj) o.put(obj[k], k);
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+    },
+    async clear(table){
+      await open();
+      if (mode === 'ls') { localStorage.removeItem(LS(table)); return; }
+      return new Promise(res => { const t = db.transaction(table,'readwrite');
+        t.objectStore(table).clear(); t.oncomplete = res; t.onerror = res; });
+    }
+  };
+})();
+
+/* --- 本地实现 --- */
+const LocalRecordStore = {
+  async list(){ return Object.values(await KV.readAll('records')); },
+  async ingest(rows){
+    const cur = await KV.readAll('records');
+    const before = Object.keys(cur).length;
+    const put = {};
+    rows.forEach(r => { put[r.Date + '|' + r.Sku] = r; });   // 幂等：同日同SKU覆盖
+    await KV.writeMany('records', put);
+    const after = Object.keys(await KV.readAll('records')).length;
+    return { got: rows.length, added: after - before, total: after };
+  },
+  async clear(){ return KV.clear('records'); },
+  async meta(){
+    const all = await this.list();
+    const dates = [...new Set(all.map(r => r.Date))].sort();
+    return { dates, count: all.length };
+  }
+};
+const LocalTrackStore = {
+  async all(){ return KV.readAll('tracking'); },
+  async set(key, obj){ return KV.writeMany('tracking', { [key]: { ...obj, key, updatedAt: new Date().toISOString() } }); },
+  async clear(){ return KV.clear('tracking'); }
+};
+
+/* --- 服务器实现（骨架，对接后端后把 MODE 改成 'server' 即可） --- */
+const ServerRecordStore = {
+  async list(){ const r = await fetch(CONFIG.API_BASE + '/api/records'); return (await r.json()).records || []; },
+  async ingest(rows){
+    const r = await fetch(CONFIG.API_BASE + '/api/records',
+      { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ rows }) });
+    return r.json();                              // 期望 {got,added,total}
+  },
+  async clear(){ await fetch(CONFIG.API_BASE + '/api/records', { method:'DELETE' }); },
+  async meta(){ const r = await fetch(CONFIG.API_BASE + '/api/records/meta'); return r.json(); }
+};
+const ServerTrackStore = {
+  async all(){
+    const r = await fetch(CONFIG.API_BASE + '/api/tracking');
+    const items = (await r.json()).items || [];
+    return Object.fromEntries(items.map(i => [i.key, i]));
+  },
+  async set(key, obj){
+    await fetch(CONFIG.API_BASE + '/api/tracking/' + encodeURIComponent(key),
+      { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj) });
+  },
+  async clear(){ await fetch(CONFIG.API_BASE + '/api/tracking', { method:'DELETE' }); }
+};
+
+const Records  = CONFIG.MODE === 'server' ? ServerRecordStore : LocalRecordStore;
+const Tracking = CONFIG.MODE === 'server' ? ServerTrackStore  : LocalTrackStore;
+
+/* ============================================================
+ * LAYER 2 · 解析 / 规范化   （无 DOM 依赖，可整段搬到 Node）
+ * 按表头名取数：底表加列、换序都不受影响。
+ * ==========================================================*/
+const FIELD_MAP = {
+  Date: ['Date'],
+  ChangeType: ['ChangeType'],
+  Sku: ['Sku'],
+  Name: ['Name'],
+  Brand: ['Brand'],
+  CatNew: ['CatNew'],
+  Cat2Old: ['Cat2Old'],
+  CatOld: ['CatOld'],
+  NewErp: ['NewErp'],
+  Shop: ['Shop'],
+  Vendor: ['Vendor'],
+  NewPerson: ['NewPerson'],
+  NewBu: ['NewBu'],
+  NewDept1: ['NewDept1'],
+  NewGroup: ['NewGroup'],
+  OldErp: ['OldErp'],
+  OldPerson: ['OldPerson'],
+  OldGroup: ['OldGroup'],
+  YTD: ['YTD'],
+  QTD: ['QTD'],
+  MTD: ['MTD']
+};
+const NUM_FIELDS = ['YTD','QTD','MTD'];
+
+/* 完整 CSV 解析：处理引号包裹、字段内逗号与换行、CRLF */
+function parseCsv(text){
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ','){ row.push(f); f = ''; }
+      else if (c === '\n'){ row.push(f); f = ''; rows.push(row); row = []; }
+      else if (c === '\r'){ /* skip */ }
+      else f += c;
+    }
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+
+const toNum = v => { const n = parseFloat(String(v ?? '').replace(/[, ¥]/g,'')); return isFinite(n) ? n : 0; };
+const normDate = v => {
+  const s = String(v ?? '').trim();
+  const m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  return m ? `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}` : s;
+};
+
+/* CSV 文本 → 规范记录（自动找表头行；容忍空列/重名列） */
+function normalizeCsv(text){
+  const rows = parseCsv(text);
+  if (!rows.length) return { recs: [], skipped: 0, reason: '空文件' };
+
+  let hi = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++){
+    const j = rows[i].map(x => String(x).trim());
+    if (j.includes('Sku') || j.includes('SKU')) { hi = i; break; }
+  }
+  if (hi < 0) return { recs: [], skipped: 0, reason: '找不到表头行（需含 Sku 列）' };
+
+  const head = rows[hi].map(x => String(x).trim());
+  const idx = {};                                   // 规范字段 -> 列号
+  for (const k in FIELD_MAP){
+    for (const cand of FIELD_MAP[k]){
+      const p = head.indexOf(cand);
+      if (p >= 0){ idx[k] = p; break; }
+    }
+  }
+  const recs = []; let skipped = 0;
+  for (let r = hi + 1; r < rows.length; r++){
+    const line = rows[r];
+    const o = {};
+    for (const k in FIELD_MAP){
+      const p = idx[k];
+      const raw = (p === undefined || p >= line.length) ? '' : String(line[p]).trim();
+      o[k] = NUM_FIELDS.includes(k) ? toNum(raw) : raw;
+    }
+    o.Date = normDate(o.Date);
+    if (!o.Sku || !o.Date) { skipped++; continue; }
+    if (o.OldGroup !== CONFIG.OWN_GROUP) { skipped++; continue; }   // 只留本组迁出
+    if (!o.NewBu) o.NewBu = CONFIG.OWN_BU;
+    if (!o.NewPerson) o.NewPerson = o.NewErp || '未知';
+    recs.push(o);
+  }
+  return { recs, skipped, reason: '' };
+}
+
+/* ============================================================
+ * LAYER 3 · 计算层（纯函数，不碰 DOM / 存储）
+ * ==========================================================*/
+const personKey = r => 'person:' + (r.NewErp || r.NewPerson);
+const priOf = ytd => ytd >= CONFIG.P1 ? 1 : (ytd > 0 ? 2 : 3);
+const priTxt = p => p === 1 ? 'P1 立即追' : p === 2 ? 'P2 跟进' : 'P3 批量沟通';
+
+/** 累计口径：同一 SKU 多日变动，只取最新一天的归属 */
+function latestBySku(recs){
+  const m = new Map();
+  [...recs].sort((a,b) => a.Date < b.Date ? -1 : 1).forEach(r => m.set(r.Sku, r));
+  return [...m.values()];
+}
+
+/** 人维度优先级：按“当前口径下该人的总额”定档，与筛选无关。
+ *  汇总表和明细表共用它，避免同一个人在两张表里档位不一致。 */
+function personPriMap(recs){
+  const sum = new Map();
+  recs.forEach(r => { const k = personKey(r); sum.set(k, (sum.get(k)||0) + r.YTD); });
+  const out = {};
+  sum.forEach((v,k) => { out[k] = priOf(v); });
+  return out;
+}
+
+function aggregateByPerson(recs, track, pmap){
+  const tot = recs.reduce((s,r) => s + r.YTD, 0);
+  const map = new Map();
+  recs.forEach(r => {
+    const k = personKey(r);
+    if (!map.has(k)) map.set(k, {
+      key:k, person:r.NewPerson, erp:r.NewErp, bu:r.NewBu, dept1:r.NewDept1, group:r.NewGroup,
+      skus:[], ytd:0, types:new Set(), brands:new Set(), cats:new Set(), dates:new Set()
+    });
+    const a = map.get(k);
+    a.skus.push(r); a.ytd += r.YTD;
+    if (r.ChangeType) a.types.add(r.ChangeType);
+    if (r.Brand) a.brands.add(r.Brand);
+    if (r.CatOld) a.cats.add(r.CatOld);
+    a.dates.add(r.Date);
+  });
+  const out = [...map.values()].map(a => ({
+    ...a,
+    cnt: a.skus.length,
+    withSale: a.skus.filter(s => s.YTD > 0).length,
+    share: tot > 0 ? a.ytd / tot : 0,
+    pri: (pmap && pmap[a.key]) ? pmap[a.key] : priOf(a.ytd),
+    types: [...a.types].join('/'),
+    brands: [...a.brands].sort().join('、'),
+    cats: [...a.cats].sort().join('、'),
+    lastDate: [...a.dates].sort().pop(),
+    track: track[a.key] || { status:'0', note:'' }
+  })).sort((x,y) => y.ytd - x.ytd);
+  let c = 0;
+  out.forEach(a => { c += a.ytd; a.cum = tot > 0 ? c / tot : 0; });
+  return { list: out, total: tot };
+}
+
+function kpisOf(recs, agg){
+  const withSale = recs.filter(r => r.YTD > 0).length;
+  return {
+    cnt: recs.length,
+    ytd: recs.reduce((s,r) => s + r.YTD, 0),
+    people: agg.list.length,
+    groups: new Set(recs.map(r => r.NewGroup)).size,
+    withSale, zero: recs.length - withSale
+  };
+}
+
+function dailyTrend(all){
+  const by = new Map();
+  all.forEach(r => {
+    if (!by.has(r.Date)) by.set(r.Date, []);
+    by.get(r.Date).push(r);
+  });
+  return [...by.entries()].sort((a,b) => a[0] < b[0] ? -1 : 1).map(([d, rs]) => {
+    const per = new Map();
+    rs.forEach(r => per.set(r.NewPerson, (per.get(r.NewPerson)||0) + r.YTD));
+    const top = [...per.entries()].sort((a,b) => b[1]-a[1])[0] || ['-',0];
+    return { date:d, cnt:rs.length, ytd:rs.reduce((s,r)=>s+r.YTD,0),
+             people:new Set(rs.map(r=>r.NewPerson)).size, top:top[0], topYtd:top[1] };
+  });
+}
+
+/** 告警规则：加规则就在这里加一条，视图自动渲染 */
+function buildAlerts(recs){
+  const A = [];
+  const crossBu = recs.filter(r => (r.NewBu && r.NewBu !== CONFIG.OWN_BU) || /跨部门/.test(r.ChangeType));
+  if (crossBu.length) A.push({ lv:'hi', ic:'⚠', n:crossBu.length,
+    txt:`个 SKU 被迁到其他部门（接收方：${[...new Set(crossBu.map(r=>r.NewGroup))].join('、')}），需要跨部门协调，追回难度最高`,
+    f:{ special:'crossbu' } });
+
+  const med = recs.filter(r => /特殊医学用途|特医/.test(r.CatOld) && r.NewGroup !== CONFIG.OWN_GROUP);
+  if (med.length) A.push({ lv:'hi', ic:'⚠', n:med.length,
+    txt:`个特医类 SKU 被迁出本组（${[...new Set(med.map(r=>r.NewGroup))].join('、')}），品类归属明显不合理，建议优先提`,
+    f:{ special:'medical' } });
+
+  const big = recs.filter(r => r.YTD >= CONFIG.P1);
+  if (big.length) A.push({ lv:'hi', ic:'●', n:big.length,
+    txt:`个单品年至今销售额 ≥ ${(CONFIG.P1/10000)}万（合计 ¥${fmtN(big.reduce((s,r)=>s+r.YTD,0))}），是追回的核心标的`,
+    f:{ special:'big' } });
+
+  const bm = new Map();
+  recs.forEach(r => { if(!r.Brand) return;
+    if(!bm.has(r.Brand)) bm.set(r.Brand, new Set()); bm.get(r.Brand).add(r.NewPerson); });
+  const split = [...bm.entries()].filter(([,s]) => s.size > 1);
+  if (split.length) A.push({ lv:'md', ic:'◆', n:split.length,
+    txt:`个品牌被拆给了多个接收人（${split.slice(0,3).map(([b,s])=>b+'→'+s.size+'人').join('、')}${split.length>3?' 等':''}），可按品牌合并成一次沟通`,
+    f:{ special:'split' } });
+  return A;
+}
+
+function buildConclusion(agg, k, scope){
+  if (!agg.list.length) return '当前筛选条件下没有数据。';
+  const p1 = agg.list.filter(a => a.pri === 1);
+  const zeroP = agg.list.filter(a => a.ytd === 0).length;
+  if (p1.length){
+    const s = p1.reduce((x,a)=>x+a.ytd,0), c = p1.reduce((x,a)=>x+a.cnt,0);
+    return `${scope}追回优先级：<b>${p1.map(a=>`${a.person}（${a.group}）`).join('、')}</b> 共 <b>${c}</b> 个 SKU、<b>¥${fmtN(s)}</b>，`
+      + `占总额 <b>${fmtP(s/k.ytd)}</b>，为第一优先追回对象；其余 ${agg.list.length-p1.length} 人合计 ¥${fmtN(k.ytd-s)}（${fmtP((k.ytd-s)/k.ytd)}），`
+      + `其中 ${zeroP} 人所迁 SKU 年至今零销售，属清库存类迁移，可低优先级批量沟通。`;
+  }
+  const top = agg.list.slice(0,3).filter(a=>a.ytd>0);
+  return `${scope}无 ${CONFIG.P1/10000} 万级大额迁出。`
+    + (top.length ? `金额靠前：<b>${top.map(a=>`${a.person}（${a.group}）¥${fmtN(a.ytd)}`).join('、')}</b>。` : '')
+    + `共 ${k.zero}/${k.cnt} 个 SKU 年至今零销售，整体以清库存类迁移为主，建议按组打包一次性沟通归属。`;
+}
+
+/* ============================================================
+ * LAYER 4 · 视图
+ * ==========================================================*/
+const fmtN = n => (n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});
+const fmtN2= n => (n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP = n => ((n||0)*100).toFixed(1) + '%';
+const esc  = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const els = {};
+const S = {                       // 全局状态
+  all: [], track: {}, trend: [], pmap: {},
+  view: 'cumu', date: '',
+  f: { bu:'', group:'', type:'', pri:'', status:'', kw:'', person:'', special:'' },
+  sortDet: { k:'YTD', d:-1 }
+};
+
+/* ---------- 数据流：状态 → 视图 ---------- */
+function scopeRecs(){
+  if (S.view === 'day')   return S.all.filter(r => r.Date === S.date);
+  if (S.view === 'range') return S.all.filter(r => r.Date === S.date);
+  return latestBySku(S.all);
+}
+function applyFilters(recs){
+  const f = S.f, kw = f.kw.trim().toLowerCase();
+  return recs.filter(r => {
+    if (f.bu    && r.NewBu    !== f.bu)    return false;
+    if (f.group && r.NewGroup !== f.group) return false;
+    if (f.type  && r.ChangeType !== f.type) return false;
+    if (f.pri   && String(S.pmap[personKey(r)] || priOf(r.YTD)) !== f.pri) return false;
+    if (f.person&& personKey(r) !== f.person) return false;
+    if (f.status){
+      const t = S.track[personKey(r)] || { status:'0' };
+      if (String(t.status || '0') !== f.status) return false;
+    }
+    if (f.special === 'crossbu' && !((r.NewBu && r.NewBu !== CONFIG.OWN_BU) || /跨部门/.test(r.ChangeType))) return false;
+    if (f.special === 'medical' && !(/特殊医学用途|特医/.test(r.CatOld) && r.NewGroup !== CONFIG.OWN_GROUP)) return false;
+    if (f.special === 'big'     && !(r.YTD >= CONFIG.P1)) return false;
+    if (kw){
+      const hay = [r.Sku,r.Name,r.Brand,r.Vendor,r.Shop,r.NewPerson,r.NewErp,r.CatOld,r.CatNew].join(' ').toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function render(){
+  const base = scopeRecs();
+  S.pmap = personPriMap(base);        // 先按当前口径定人维度档位，再筛选
+  const recs = applyFilters(base);
+  const agg  = aggregateByPerson(recs, S.track, S.pmap);
+  const k    = kpisOf(recs, agg);
+  const dates= [...new Set(S.all.map(r=>r.Date))].sort();
+
+  /* 顶栏 */
+  els.topMeta.innerHTML = `数据区间 <b>${dates[0]||'-'} ~ ${dates[dates.length-1]||'-'}</b> · 共 ${dates.length} 个迁出日 · `
+    + `累计 ${latestBySku(S.all).length} 个 SKU · 原归属 ${CONFIG.OWN_GROUP}`;
+
+  /* 视图段 & 日期 */
+  [...els.segView.children].forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  els.fDate.hidden = (S.view === 'cumu');
+  if (S.view !== 'cumu'){
+    els.fDate.innerHTML = dates.map(d => `<option value="${d}"${d===S.date?' selected':''}>${d}</option>`).join('');
+  }
+  const scopeTxt = S.view === 'cumu' ? `累计（${dates[0]||''} ~ ${dates[dates.length-1]||''}）：` : `${S.date} 当日：`;
+
+  /* KPI（当日视图带环比） */
+  let delta = null;
+  if (S.view !== 'cumu'){
+    const i = dates.indexOf(S.date);
+    if (i > 0){
+      const prev = S.all.filter(r => r.Date === dates[i-1]);
+      delta = { cnt: recs.length - prev.length, ytd: k.ytd - prev.reduce((s,r)=>s+r.YTD,0) };
+    }
+  }
+  const dTxt = (v, money) => v === null ? '' :
+    `<div class="d${v!==0?' up':''}">${v>0?'↑ +':(v<0?'↓ ':'')}${money?fmtN(Math.abs(v)):Math.abs(v)}${v===0?' 持平':''} vs 前一日</div>`;
+  els.kpis.innerHTML = [
+    ['被迁出 SKU 总数', k.cnt + ' 个', 'k0', delta ? dTxt(delta.cnt,false) : ''],
+    ['涉及年至今销售额', '¥' + fmtN(k.ytd), 'k1', delta ? dTxt(delta.ytd,true) : ''],
+    ['接收方人数', k.people + ' 人', '', ''],
+    ['接收组数', k.groups + ' 个', '', ''],
+    ['有销售 SKU', k.withSale + ' 个', '', ''],
+    ['零销售 SKU', k.zero + ' 个', '', `<div class="d">占 ${k.cnt?fmtP(k.zero/k.cnt):'0%'}</div>`]
+  ].map(([l,v,c,d]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div>${d||'<div class="d">&nbsp;</div>'}</div>`).join('');
+
+  /* 告警（基于未过滤的当前口径，避免被筛掉后看不到风险） */
+  const alerts = buildAlerts(base);
+  els.alertCard.hidden = !alerts.length;
+  els.alertSub.textContent = alerts.length ? `${alerts.length} 条` : '';
+  els.alerts.innerHTML = alerts.map((a,i) =>
+    `<div class="al ${a.lv}" data-i="${i}"><span class="ic">${a.ic}</span>
+      <span class="tx"><span class="n">${a.n}</span> ${a.txt}</span>
+      <span class="mut" style="font-size:11.5px">点击筛选 ›</span></div>`).join('');
+  [...els.alerts.children].forEach((el,i) => el.onclick = () => {
+    S.f.special = S.f.special === alerts[i].f.special ? '' : alerts[i].f.special;
+    render();
+  });
+
+  /* 结论 */
+  els.concl.innerHTML = buildConclusion(agg, k, scopeTxt);
+
+  /* 排行 */
+  const mx = Math.max(1, ...agg.list.map(a => a.ytd));
+  els.rank.innerHTML = agg.list.slice(0,12).map(a => {
+    const col = a.pri===1?'var(--p1)':a.pri===2?'var(--p2)':'#C9CDD4';
+    return `<div class="rk${S.f.person===a.key?' sel':''}" data-k="${a.key}">
+      <div class="nm" title="${esc(a.person)} · ${esc(a.group)}">${esc(a.person)}<div class="mut" style="font-size:11px;font-weight:400">${esc(a.group)}</div></div>
+      <div class="tr"><div class="fi" style="width:${Math.max(a.ytd/mx*100, a.ytd>0?1.5:0)}%;background:${col}"></div></div>
+      <div class="vv"><b>¥${fmtN(a.ytd)}</b><div class="mut" style="font-size:11px">${a.cnt}个 · ${fmtP(a.share)}</div></div>
+    </div>`;
+  }).join('') || '<div class="mut">无数据</div>';
+  [...els.rank.children].forEach(el => { if(!el.dataset.k) return;
+    el.onclick = () => { S.f.person = S.f.person === el.dataset.k ? '' : el.dataset.k; render(); }; });
+
+  /* 趋势 */
+  const tmx = Math.max(1, ...S.trend.map(t => t.ytd));
+  els.trend.innerHTML = S.trend.map(t => `
+    <div class="td${(S.view!=='cumu'&&S.date===t.date)?' sel':''}" data-d="${t.date}" title="${t.date}｜${t.cnt}个SKU｜¥${fmtN2(t.ytd)}｜${t.people}人｜最高 ${esc(t.top)}">
+      <div class="tv">¥${t.ytd>=10000?(t.ytd/10000).toFixed(1)+'万':fmtN(t.ytd)}</div>
+      <div class="tb" style="height:${Math.max(t.ytd/tmx*112, 3)}px"></div>
+      <div class="tl"><b>${t.cnt}个</b>${t.date.slice(5)}</div>
+    </div>`).join('') || '<div class="mut">无数据</div>';
+  [...els.trend.children].forEach(el => { if(!el.dataset.d) return;
+    el.onclick = () => { S.view='day'; S.date=el.dataset.d; render(); }; });
+
+  /* 汇总表 */
+  els.aggSub.textContent = `${agg.list.length} 人 · 合计 ¥${fmtN2(agg.total)}`;
+  els.tAgg.innerHTML = `<thead><tr>
+    <th>优先级</th><th>接收人</th><th>接收部门</th><th>接收组</th>
+    <th class="num">SKU数</th><th class="num">有销售</th><th class="num">年至今销售额</th>
+    <th class="num">占比</th><th class="num">累计占比</th><th>涉及品牌</th><th>原属末级类目</th>
+    <th class="ctr">跟进状态</th><th>备注</th><th class="ctr">操作</th></tr></thead>
+    <tbody>${agg.list.map(a => `<tr class="${a.pri===1?'r1':a.pri===2?'r2':''}">
+      <td class="pri p${a.pri}">${priTxt(a.pri)}</td>
+      <td><b>${esc(a.person)}</b></td>
+      <td>${a.bu!==CONFIG.OWN_BU?`<span class="pill bu">${esc(a.bu)}</span>`:esc(a.bu)}</td>
+      <td class="nowrap">${esc(a.group)}</td>
+      <td class="num">${a.cnt}</td><td class="num">${a.withSale}</td>
+      <td class="num"><b>${fmtN2(a.ytd)}</b></td>
+      <td class="num">${fmtP(a.share)}</td><td class="num mut">${fmtP(a.cum)}</td>
+      <td class="clip2" title="${esc(a.brands)}">${esc(a.brands)||'-'}</td>
+      <td class="clip2" title="${esc(a.cats)}">${esc(a.cats)||'-'}</td>
+      <td class="ctr"><select class="tsel ${stCls(a.track.status)}" data-k="${a.key}">
+        ${STATUS.map(s=>`<option value="${s.v}"${String(a.track.status)===s.v?' selected':''}>${s.t}</option>`).join('')}
+      </select></td>
+      <td><textarea class="note" data-k="${a.key}" placeholder="记一句…">${esc(a.track.note||'')}</textarea></td>
+      <td class="ctr"><button class="btn btn-s" data-talk="${a.key}">话术</button></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td>合计</td><td colspan="3"></td>
+      <td class="num">${agg.list.reduce((s,a)=>s+a.cnt,0)}</td>
+      <td class="num">${agg.list.reduce((s,a)=>s+a.withSale,0)}</td>
+      <td class="num">${fmtN2(agg.total)}</td><td class="num">100.0%</td>
+      <td colspan="6"></td></tr></tfoot>`;
+
+  els.tAgg.querySelectorAll('select.tsel').forEach(sel => sel.onchange = async () => {
+    const k = sel.dataset.k, cur = S.track[k] || {};
+    await Tracking.set(k, { ...cur, status: sel.value });
+    S.track = await Tracking.all(); toast('已更新：' + stText(sel.value)); render();
+  });
+  els.tAgg.querySelectorAll('textarea.note').forEach(ta => {
+    ta.onblur = async () => {
+      const k = ta.dataset.k, cur = S.track[k] || { status:'0' };
+      if ((cur.note||'') === ta.value) return;
+      await Tracking.set(k, { ...cur, note: ta.value });
+      S.track = await Tracking.all(); toast('备注已保存');
+    };
+  });
+  els.tAgg.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => {
+    const a = agg.list.find(x => x.key === b.dataset.talk); if (a) openTalk(a);
+  });
+
+  /* 明细表 */
+  const sk = S.sortDet.k, sd = S.sortDet.d;
+  const det = [...recs].sort((a,b) => {
+    const va = a[sk], vb = b[sk];
+    if (typeof va === 'number') return (va - vb) * sd;
+    return String(va).localeCompare(String(vb),'zh') * sd;
+  });
+  const tot = det.reduce((s,r)=>s+r.YTD,0);
+  const lastDay = dates[dates.length-1];
+  const H = (t,k2,cls) => `<th class="srt ${cls||''}" data-s="${k2}">${t}${sk===k2?(sd>0?' ▲':' ▼'):''}</th>`;
+  els.detSub.textContent = `${det.length} 条 · 合计 ¥${fmtN2(tot)}`;
+  els.tDet.innerHTML = `<thead><tr>
+    <th>优先级</th>${H('迁出日期','Date')}${H('接收人','NewPerson')}
+    ${H('接收组','NewGroup')}${H('变动类型','ChangeType')}${H('SKU_ID','Sku')}
+    ${H('商品名称','Name')}${H('品牌','Brand')}${H('原属末级类目','CatOld')}${H('接收后末级类目','CatNew')}
+    <th>店铺</th><th>商家</th><th>原负责人</th>${H('年至今销售额','YTD','num')}
+    <th class="num">占比</th>${H('季至今','QTD','num')}${H('月至今','MTD','num')}
+    </tr></thead><tbody>${det.map(r => {
+      const p = S.pmap[personKey(r)] || priOf(r.YTD);   // 与汇总表同口径：按人定档
+      const isNew = S.view==='cumu' && r.Date === lastDay && dates.length>1;
+      const cross = (r.NewBu && r.NewBu !== CONFIG.OWN_BU) || /跨部门/.test(r.ChangeType);
+      return `<tr class="${p===1?'r1':p===2?'r2':''}">
+      <td class="pri p${p}">${priTxt(p)}</td>
+      <td class="nowrap mut">${r.Date}${isNew?' <span class="pill new">NEW</span>':''}</td>
+      <td class="nowrap"><b>${esc(r.NewPerson)}</b></td>
+      <td class="nowrap">${esc(r.NewGroup)}</td>
+      <td class="nowrap">${cross?`<span class="pill bu">${esc(r.ChangeType)}</span>`:esc(r.ChangeType)}</td>
+      <td class="nowrap mut">${esc(r.Sku)}</td>
+      <td class="clip" title="${esc(r.Name)}">${esc(r.Name)}</td>
+      <td class="nowrap">${esc(r.Brand)}</td>
+      <td class="nowrap">${/特殊医学用途|特医/.test(r.CatOld)?`<span class="pill tm">${esc(r.CatOld)}</span>`:esc(r.CatOld)||'-'}</td>
+      <td class="nowrap">${esc(r.CatNew)||'-'}</td>
+      <td class="clip2" title="${esc(r.Shop)}">${esc(r.Shop)}</td>
+      <td class="clip2" title="${esc(r.Vendor)}">${esc(r.Vendor)}</td>
+      <td class="nowrap mut">${esc(r.OldPerson)}</td>
+      <td class="num"><b>${fmtN2(r.YTD)}</b></td>
+      <td class="num mut">${tot?fmtP(r.YTD/tot):'0.0%'}</td>
+      <td class="num">${fmtN2(r.QTD)}</td><td class="num">${fmtN2(r.MTD)}</td></tr>`;
+    }).join('')}</tbody>
+    <tfoot><tr><td>合计</td><td colspan="4"></td><td>${det.length} 个</td><td colspan="7"></td>
+      <td class="num">${fmtN2(tot)}</td><td class="num">100.0%</td>
+      <td class="num">${fmtN2(det.reduce((s,r)=>s+r.QTD,0))}</td>
+      <td class="num">${fmtN2(det.reduce((s,r)=>s+r.MTD,0))}</td></tr></tfoot>`;
+  els.tDet.querySelectorAll('th.srt').forEach(th => th.onclick = () => {
+    const k2 = th.dataset.s;
+    S.sortDet = { k:k2, d: S.sortDet.k === k2 ? -S.sortDet.d : -1 };
+    render();
+  });
+
+  renderChips();
+  els.foot.innerHTML = `数据存储：<b>${KV.mode==='idb'?'IndexedDB':'localStorage'}</b>（本机浏览器，未上传任何服务器）`
+    + ` · 模式：${CONFIG.MODE} · P1 阈值 ¥${fmtN(CONFIG.P1)} · 跟进记录 ${Object.keys(S.track).length} 条`;
+  saveHash();
+}
+
+/* 筛选器 */
+function fillFilters(){
+  const uniq = (k) => [...new Set(S.all.map(r => r[k]).filter(Boolean))].sort();
+  const opt = (arr, cur, ph) => `<option value="">${ph}</option>` +
+    arr.map(v => `<option value="${esc(v)}"${cur===v?' selected':''}>${esc(v)}</option>`).join('');
+  els.fBu.innerHTML    = opt(uniq('NewBu'), S.f.bu, '全部部门');
+  els.fGroup.innerHTML = opt(uniq('NewGroup'), S.f.group, '全部接收组');
+  els.fType.innerHTML  = opt(uniq('ChangeType'), S.f.type, '全部变动类型');
+  els.fPri.innerHTML   = `<option value="">全部优先级</option>` +
+    [1,2,3].map(p => `<option value="${p}"${S.f.pri===String(p)?' selected':''}>${priTxt(p)}</option>`).join('');
+  els.fStatus.innerHTML= `<option value="">全部跟进状态</option>` +
+    STATUS.map(s => `<option value="${s.v}"${S.f.status===s.v?' selected':''}>${s.t}</option>`).join('');
+}
+function renderChips(){
+  const c = [];
+  if (S.f.person){ const r = S.all.find(x => personKey(x) === S.f.person);
+    c.push(['person', '接收人：' + (r ? r.NewPerson : S.f.person)]); }
+  if (S.f.special) c.push(['special', '风险项：' + ({crossbu:'跨部门',medical:'特医品外流',big:'大额单品',split:'品牌被拆'}[S.f.special]||'')]);
+  els.chips.innerHTML = c.map(([k,t]) => `<span class="tag" data-c="${k}">${esc(t)} <b>✕</b></span>`).join('');
+  [...els.chips.children].forEach(el => el.onclick = () => { S.f[el.dataset.c] = ''; render(); });
+}
+function resetFilters(){
+  S.f = { bu:'', group:'', type:'', pri:'', status:'', kw:'', person:'', special:'' };
+  els.fKw.value = ''; fillFilters(); render();
+}
+
+/* 话术 */
+function openTalk(a){
+  const rs = [...a.skus].sort((x,y) => y.YTD - x.YTD);
+  const money = a.ytd > 0;
+  const lines = rs.slice(0,20).map((r,i) =>
+    `${i+1}. ${r.Sku}  ${r.Name.slice(0,34)}${r.Name.length>34?'…':''}  ${money?'¥'+fmtN2(r.YTD):'（年至今无销售）'}`);
+  if (rs.length > 20) lines.push(`…… 其余 ${rs.length-20} 个 SKU 见附表`);
+  const cross = a.bu !== CONFIG.OWN_BU;
+  els.talk.value =
+`${a.person} 你好，我是${CONFIG.OWN_GROUP}的负责人。
+
+想和你确认一批商品的类目归属。${[...a.skus.reduce((s,r)=>s.add(r.Date),new Set())].sort().join('、')} 有 ${a.cnt} 个 SKU 从${CONFIG.OWN_GROUP}迁到了${a.group}（你名下）${cross?`，且属于跨部门迁移`:''}。
+${money ? `这批品年至今销售额合计 ¥${fmtN2(a.ytd)}，占我们当期被迁出总额的 ${fmtP(a.share)}，${a.withSale} 个 SKU 有在售动销。` : `这批品年至今暂无销售。`}
+${a.brands ? `涉及品牌：${a.brands}。` : ''}${a.cats ? `原属类目：${a.cats}。` : ''}
+
+清单：
+${lines.join('\n')}
+
+这批品从类目属性上更贴近${CONFIG.OWN_GROUP}的经营范围，想和你对齐一下归属口径。方便的话约 10 分钟聊一下？如果确认可以迁回，我这边走类目变更流程。
+
+谢谢！`;
+  els.mTitle.textContent = `沟通话术 · ${a.person}（${a.group}）`;
+  els.mask.classList.add('on');
+}
+const closeModal = () => els.mask.classList.remove('on');
+
+/* 导入 / 导出 */
+async function handleFiles(files){
+  let got = 0, added = 0, bad = [];
+  for (const f of files){
+    const text = await f.text();
+    const { recs, reason } = normalizeCsv(text);
+    if (reason){ bad.push(f.name + '：' + reason); continue; }
+    if (!recs.length){ bad.push(f.name + '：没有 ' + CONFIG.OWN_GROUP + ' 的迁出记录'); continue; }
+    const r = await Records.ingest(recs);
+    got += r.got; added += r.added;
+  }
+  await reload();
+  if (bad.length) alert('部分文件未导入：\n' + bad.join('\n'));
+  toast(`导入完成：读取 ${got} 条，新增 ${added} 条，当前累计 ${S.all.length} 条`);
+}
+function exportCsv(){
+  const base = scopeRecs();
+  S.pmap = personPriMap(base);
+  const recs = applyFilters(base);
+  if (!recs.length) return toast('当前筛选没有数据');
+  const cols = Object.keys(FIELD_MAP);
+  const head = ['优先级','跟进状态','跟进备注', ...cols];
+  const body = recs.map(r => {
+    const t = S.track[personKey(r)] || {};
+    return [priTxt(S.pmap[personKey(r)] || priOf(r.YTD)), stText(t.status), t.note || '', ...cols.map(c => r[c])];
+  });
+  download('SKU迁出_当前筛选_' + new Date().toISOString().slice(0,10) + '.csv',
+    '﻿' + [head, ...body].map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n'));
+}
+function backup(){
+  download('SKU迁出_备份_' + new Date().toISOString().slice(0,10) + '.json',
+    JSON.stringify({ records: S.all, tracking: S.track, at: new Date().toISOString() }, null, 1));
+  toast('已导出备份（含跟进记录）');
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type:'text/plain;charset=utf-8' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+async function wipe(){
+  if (!confirm('恢复为初始演示数据？（你在本页做的跟进标记会被清除）')) return;
+  await Records.clear(); await Tracking.clear(); await seedDemo(); await reload(); toast('已恢复为初始演示数据');
+}
+
+/* URL hash：刷新不丢、可发链接 */
+function saveHash(){
+  const p = new URLSearchParams();
+  p.set('v', S.view); if (S.view !== 'cumu' && S.date) p.set('d', S.date);
+  for (const k in S.f) if (S.f[k]) p.set(k, S.f[k]);
+  history.replaceState(null, '', '#' + p.toString());
+}
+function loadHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('v')) S.view = p.get('v');
+  if (p.get('d')) S.date = p.get('d');
+  for (const k in S.f) if (p.get(k)) S.f[k] = p.get(k);
+  if (els.fKw) els.fKw.value = S.f.kw || '';
+}
+
+/* 杂项 */
+let tmr;
+function toast(m){ els.toast.textContent = m; els.toast.classList.add('on');
+  clearTimeout(tmr); tmr = setTimeout(() => els.toast.classList.remove('on'), 2600); }
+function copyText(t, m){
+  const done = () => toast(m || '已复制');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done).catch(fallback);
+  else fallback();
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){ toast('复制失败，请手动选中'); }
+    ta.remove();
+  }
+}
+function watermark(){
+  const w = els.wm; let h = '';
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 12; x++)
+    h += `<span style="left:${x*230-60}px;top:${y*180}px">演示数据 · 均为虚构</span>`;
+  w.innerHTML = h;
+}
+
+
+/* ============================================================
+ * DEMO · 虚构数据生成（固定随机种子，每次打开结果一致）
+ * ==========================================================*/
+function demoRows(){
+  let seed = 20260701;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const people = [
+    ['同事A','u01','品类一组',CONFIG.OWN_BU,'品类一组', 9],
+    ['同事B','u02','品类二组',CONFIG.OWN_BU,'品类二组', 7],
+    ['同事C','u03','品类三组',CONFIG.OWN_BU,'品类三组', 4],
+    ['同事D','u04','品类一组',CONFIG.OWN_BU,'品类一组', 3],
+    ['同事E','u05','品类四组',CONFIG.OWN_BU,'品类四组', 2],
+    ['同事F','u06','品类二组',CONFIG.OWN_BU,'品类二组', 2],
+    ['同事G','u07','外部团队','其他部门（示例）','外部团队', 1.5],
+    ['同事H','u08','品类三组',CONFIG.OWN_BU,'品类三组', 1],
+    ['同事I','u09','品类四组',CONFIG.OWN_BU,'品类四组', 0.6],
+    ['同事J','u10','品类一组',CONFIG.OWN_BU,'品类一组', 0.4],
+    ['同事K','u11','品类二组',CONFIG.OWN_BU,'品类二组', 0.2],
+    ['同事L','u12','外部团队','其他部门（示例）','外部团队', 0.1]
+  ];
+  const brands = ['禾养','初元','倍舒','安康源','素能','益晨','康沐','优纽','臻萃','普元'];
+  const cats = [
+    ['特殊医学用途配方食品', ['全营养配方粉','乳清蛋白组件','低糖型营养液']],
+    ['蛋白粉', ['乳清蛋白粉','植物蛋白粉','高钙蛋白粉']],
+    ['益生菌', ['益生菌冻干粉','益生菌固体饮料']],
+    ['维生素/矿物质', ['复合维生素片','钙维D软胶囊','维生素C泡腾片']],
+    ['膳食纤维', ['菊粉膳食纤维','魔芋纤维代餐粉']],
+    ['鱼油', ['深海鱼油软胶囊','磷虾油软胶囊']]
+  ];
+  const specs = ['400g','800g','60粒','90粒','30袋','1kg','120粒'];
+  const newCat = {'品类一组':'运动营养','品类二组':'保健食品','品类三组':'婴童营养','品类四组':'中老年营养','外部团队':'跨境保健'};
+  const oldPeople = ['本组同事X','本组同事Y','本组同事Z'];
+  const dates = ['2026-07-01','2026-07-02','2026-07-03','2026-07-06','2026-07-07','2026-07-08','2026-07-09','2026-07-10','2026-07-13','2026-07-14'];
+  const wsum = people.reduce((s,p)=>s+p[5],0);
+  const pickPerson = () => { let x = rnd()*wsum; for (const p of people){ if ((x -= p[5]) <= 0) return p; } return people[0]; };
+  const rows = [], skus = [];
+  for (let i = 0; i < 240; i++){
+    const reuse = skus.length > 30 && rnd() < 0.12;
+    const p = pickPerson();
+    const brand = reuse ? skus[Math.floor(rnd()*skus.length)].brand : pick(brands);
+    const [catOld, items] = reuse ? skus[Math.floor(rnd()*skus.length)].cat : pick(cats);
+    const sku = reuse ? skus[Math.floor(rnd()*skus.length)].sku : 'SKU-' + String(10000 + Math.floor(rnd()*89999));
+    if (!reuse) skus.push({ sku, brand, cat:[catOld, items] });
+    const zero = rnd() < 0.22;
+    const heavy = p[5] >= 7 && rnd() < 0.35;
+    const ytd = zero ? 0 : Math.round((heavy ? 60000 + rnd()*140000 : Math.pow(rnd(), 2.2) * 38000) * 100) / 100;
+    const cross = p[3] !== CONFIG.OWN_BU;
+    rows.push({
+      Date: pick(dates), ChangeType: cross ? '跨部门迁移' : pick(['类目调整','类目调整','人员调整']),
+      Sku: sku, Name: `${brand} ${pick(items)} ${pick(specs)}`, Brand: brand,
+      CatNew: newCat[p[2]] || '其他', Cat2Old: '营养健康', CatOld: catOld,
+      NewErp: p[1], Shop: `${brand}官方旗舰店`, Vendor: `${brand}营养科技有限公司（虚构）`,
+      NewPerson: p[0], NewBu: p[3], NewDept1: p[4], NewGroup: p[2],
+      OldErp: '', OldPerson: pick(oldPeople), OldGroup: CONFIG.OWN_GROUP,
+      YTD: ytd, QTD: Math.round(ytd * (0.25 + rnd()*0.2) * 100) / 100, MTD: Math.round(ytd * (0.06 + rnd()*0.08) * 100) / 100
+    });
+  }
+  return rows;
+}
+async function seedDemo(){
+  await Records.ingest(demoRows());
+  const t = { 'person:u01':'2', 'person:u02':'1', 'person:u03':'4', 'person:u04':'1', 'person:u07':'3' };
+  const notes = { 'person:u01':'已同意，按品牌分两批迁回', 'person:u07':'跨部门，需上级协调' };
+  for (const k in t) await Tracking.set(k, { status: t[k], note: notes[k] || '' });
+}
+async function seedIfEmpty(){
+  if ((await Records.list()).length === 0) await seedDemo();
+}
+
+/* 启动 */
+async function reload(){
+  S.all   = await Records.list();
+  S.track = await Tracking.all();
+  S.trend = dailyTrend(S.all);
+  const dates = [...new Set(S.all.map(r => r.Date))].sort();
+  if (!S.date || !dates.includes(S.date)) S.date = dates[dates.length-1] || '';
+  const has = S.all.length > 0;
+  els.main.hidden = !has; els.empty.hidden = has;
+  if (has){ fillFilters(); render(); }
+}
+(async function boot(){
+  ['wm','file','drop','main','empty','topMeta','segView','fDate','fBu','fGroup','fType','fPri','fStatus','fKw',
+   'chips','kpis','alertCard','alertSub','alerts','concl','rank','trend','tAgg','aggSub','tDet','detSub',
+   'mask','mTitle','talk','toast','foot'].forEach(id => els[id] = document.getElementById(id));
+  watermark();
+  loadHash();
+
+  els.file.onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+  els.drop.onclick  = () => els.file.click();
+  ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => {
+    e.preventDefault(); els.drop && els.drop.classList.add('on'); }));
+  ['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => {
+    e.preventDefault(); els.drop && els.drop.classList.remove('on'); }));
+  document.addEventListener('drop', e => {
+    const fs = [...(e.dataTransfer?.files || [])].filter(f => /\.(csv|txt)$/i.test(f.name));
+    if (fs.length) handleFiles(fs); else if (e.dataTransfer?.files?.length) toast('只支持 CSV 文件');
+  });
+  [...els.segView.children].forEach(b => b.onclick = () => { S.view = b.dataset.v; render(); });
+  els.fDate.onchange  = () => { S.date = els.fDate.value; render(); };
+  els.fBu.onchange    = () => { S.f.bu = els.fBu.value; render(); };
+  els.fGroup.onchange = () => { S.f.group = els.fGroup.value; render(); };
+  els.fType.onchange  = () => { S.f.type = els.fType.value; render(); };
+  els.fPri.onchange   = () => { S.f.pri = els.fPri.value; render(); };
+  els.fStatus.onchange= () => { S.f.status = els.fStatus.value; render(); };
+  let kt; els.fKw.oninput = () => { clearTimeout(kt); kt = setTimeout(() => { S.f.kw = els.fKw.value; render(); }, 220); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  await seedIfEmpty();
+  await reload();
+})();
+</script>
+</body>
+</html>

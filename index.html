@@ -3,156 +3,454 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>林杰 · 个人简介</title>
-<meta name="description" content="林杰：懂金融业务，会用 AI 把事情做完，结果经得起核对。">
+<title>林杰 · AI 落地作品集</title>
+<meta name="description" content="林杰的 AI 落地作品：公募基金定投测算工具、H 回 A 客户筛选、京东 AI 运营。">
 <style>
   :root{
     --bg:#f6f4ef; --paper:#ffffff; --ink:#1b1f24; --ink-2:#4a525c; --ink-3:#7a828c;
-    --line:#e3dfd6; --accent:#8c1d2f; --accent-soft:#f6e9eb;
-    --radius:16px; --maxw:960px;
+    --line:#e3dfd6; --accent:#8c1d2f; --accent-soft:#f6e9eb; --ok:#1f7a4d; --ok-soft:#e7f4ec;
+    --warn:#9a6400; --warn-soft:#fdf4e3; --radius:14px; --maxw:1080px;
     color-scheme: light;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
   body{margin:0; background:var(--bg); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
     line-height:1.7; font-size:16px}
   a{color:var(--accent)}
+  img{max-width:100%; height:auto; display:block}
   .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px}
 
-  header{padding-top:64px; padding-bottom:12px}
-  .name{font-size:15px; font-weight:700; letter-spacing:.2em; color:var(--accent)}
-  h1{font-size:clamp(28px,5.2vw,42px); line-height:1.3; margin:12px 0 14px}
-  .lead{font-size:clamp(16px,2.3vw,18px); color:var(--ink-2); margin:0; max-width:640px}
+  /* top bar */
+  .bar{position:sticky; top:0; z-index:20; background:rgba(246,244,239,.92); backdrop-filter:saturate(1.4) blur(8px);
+    border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex; align-items:center; gap:16px; height:56px}
+  .bar .name{font-weight:700; letter-spacing:.04em; white-space:nowrap; color:var(--ink); text-decoration:none}
+  .bar nav{display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; margin-left:auto}
+  .bar nav::-webkit-scrollbar{display:none}
+  .bar nav a{color:var(--ink-2); text-decoration:none; font-size:14px; padding:6px 10px; border-radius:8px; white-space:nowrap}
+  .bar nav a:hover, .bar nav a.on{background:var(--paper); color:var(--ink)}
 
-  section{padding:40px 0 8px}
-  h2{font-size:clamp(20px,3vw,24px); margin:0 0 18px; display:flex; align-items:center; gap:10px}
-  h2::before{content:""; width:4px; height:1.05em; background:var(--accent); border-radius:2px}
+  /* hero */
+  .hero{padding-top:56px; padding-bottom:36px}
+  .eyebrow{font-size:13px; letter-spacing:.12em; color:var(--accent); font-weight:600}
+  .hero h1{font-size:clamp(28px,5vw,44px); line-height:1.25; margin:10px 0 14px; letter-spacing:.01em}
+  .hero p.lead{font-size:clamp(16px,2.2vw,18px); color:var(--ink-2); max-width:740px; margin:0}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .chip{font-size:13px; color:var(--ink-2); background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:3px 12px}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:30px}
+  .stat{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px}
+  .stat b{display:block; font-size:clamp(26px,4vw,34px); line-height:1.1; color:var(--accent); font-variant-numeric:tabular-nums}
+  .stat span{font-size:14px; color:var(--ink-2)}
 
-  /* strengths */
-  .strengths{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
-  .s-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
-  .s-no{font-size:13px; font-weight:700; color:var(--accent)}
-  .s-card h3{font-size:19px; line-height:1.4; margin:6px 0 8px}
-  .s-card p{margin:0; color:var(--ink-2); font-size:15px}
+  /* section frame */
+  section.block{padding:44px 0; border-top:1px solid var(--line); scroll-margin-top:56px}
+  .sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px}
+  .sec-no{font-size:13px; font-weight:700; color:#fff; background:var(--accent); border-radius:6px; padding:2px 8px}
+  .sec-head h2{font-size:clamp(22px,3.4vw,28px); margin:0; line-height:1.3}
+  .sec-sub{color:var(--ink-3); font-size:14px; margin:0 0 14px; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center}
+  .sec-sub .chip{font-size:12.5px; padding:1px 10px}
+  .oneline{font-size:clamp(17px,2.4vw,19px); font-weight:600; border-left:4px solid var(--accent); padding:4px 0 4px 14px; margin:0 0 22px}
 
-  /* results */
-  .results{display:grid; gap:14px}
-  .r-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
-    display:grid; grid-template-columns:1fr auto; gap:8px 28px; align-items:center}
-  .r-meta{font-size:13px; color:var(--ink-3); margin-bottom:4px}
-  .r-card h3{font-size:19px; margin:0 0 6px; line-height:1.4}
-  .r-card p{margin:0; color:var(--ink-2); font-size:15px}
-  .r-nums{display:flex; gap:24px}
-  .r-num b{display:block; font-size:30px; line-height:1.15; color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap}
-  .r-num span{display:block; font-size:13px; color:var(--ink-2); white-space:nowrap}
+  /* overview */
+  .ov{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .ov-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column;
+    text-decoration:none; color:inherit; transition:border-color .15s, transform .15s}
+  .ov-card:hover{border-color:var(--accent); transform:translateY(-2px)}
+  .ov-tag{font-size:12.5px; font-weight:600; color:var(--accent)}
+  .ov-card h3{font-size:18px; line-height:1.4; margin:6px 0 6px}
+  .ov-card p{font-size:14.5px; color:var(--ink-2); margin:0 0 14px}
+  .ov-nums{display:flex; gap:18px; margin-top:auto; padding-top:12px; border-top:1px dashed var(--line)}
+  .ov-nums b{display:block; font-size:20px; line-height:1.2; font-variant-numeric:tabular-nums}
+  .ov-nums span{font-size:12.5px; color:var(--ink-3)}
+  .ov-go{font-size:14px; font-weight:600; color:var(--accent); margin-top:14px}
 
-  /* how */
-  .how{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
-  .h-step{background:var(--accent-soft); border-radius:var(--radius); padding:20px 22px}
-  .h-step b{display:block; font-size:17px; color:var(--accent); margin-bottom:4px}
-  .h-step span{font-size:15px; color:var(--ink-2)}
+  /* project body */
+  .grid2{display:grid; grid-template-columns:1.05fr 1fr; gap:22px; align-items:start}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
+  .card h3{font-size:14px; margin:0 0 6px; color:var(--ink-3); font-weight:600; letter-spacing:.08em}
+  .card h3:not(:first-child){margin-top:16px}
+  .card p{margin:0}
+  ul.pts{margin:0; padding-left:1.1em}
+  ul.pts li{margin:0 0 8px}
+  ul.pts li:last-child{margin-bottom:0}
+  ul.pts li::marker{color:var(--accent)}
+  .chips-row{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px}
+  .chips-row .chip{font-size:12.5px; padding:1px 10px; background:var(--bg)}
+  .kpis{display:flex; flex-wrap:wrap; gap:12px 18px}
+  .kpi{flex:1 1 120px; border-left:3px solid var(--accent); padding:2px 0 2px 12px}
+  .kpi b{display:block; font-size:22px; line-height:1.25; font-variant-numeric:tabular-nums}
+  .kpi span{font-size:13px; color:var(--ink-2)}
 
-  .note{margin-top:28px; font-size:14px; color:var(--ink-3); border-top:1px solid var(--line); padding-top:16px}
-  footer{padding:28px 0 56px; color:var(--ink-2); font-size:15px}
+  .media{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .media video{width:100%; height:auto; display:block; background:#111; aspect-ratio:1280/716}
+  .media .cap{font-size:13px; color:var(--ink-3); padding:10px 14px; border-top:1px solid var(--line)}
+  .media img[data-zoom]{cursor:zoom-in}
+  .demo-link{display:block; position:relative; color:inherit; text-decoration:none}
+  .demo-btn{position:absolute; right:14px; bottom:14px; background:var(--accent); color:#fff; font-size:14px; font-weight:600;
+    padding:8px 14px; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .demo-link:hover .demo-btn{filter:brightness(1.1)}
 
-  @media (max-width:760px){
-    .strengths, .how{grid-template-columns:1fr}
-    .r-card{grid-template-columns:1fr}
-    .r-nums{margin-top:8px}
+  .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:22px}
+  .gallery figure{margin:0; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow:hidden; cursor:zoom-in}
+  .gallery img{aspect-ratio:16/10; object-fit:cover; object-position:top left; width:100%}
+  .gallery img.tall{object-fit:contain; background:#f3f0e9}
+  .gallery figcaption{font-size:13px; color:var(--ink-2); padding:8px 12px}
+  .gallery.slides img{aspect-ratio:1755/1241; object-position:center}
+
+  .eff{margin-top:22px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px}
+  .eff-title{font-size:14px; color:var(--ink-3); font-weight:600; letter-spacing:.08em; margin-bottom:12px}
+  .eff-row{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:stretch}
+  .eff-box{border-radius:12px; padding:14px 16px; text-align:center}
+  .eff-box b{display:block; font-size:15px}
+  .eff-box span{display:block; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px}
+  .eff-box.old{background:#efece6; color:var(--ink-2)}
+  .eff-box.ai{background:var(--accent-soft); color:var(--accent)}
+  .eff-box.chk{background:var(--ok-soft); color:var(--ok)}
+  .eff-arrow{display:grid; place-items:center; color:var(--ink-3); font-size:20px}
+  .eff-note{font-size:14px; color:var(--ink-2); margin-top:12px}
+
+  details.ai{margin-top:22px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius)}
+  details.ai summary{cursor:pointer; list-style:none; padding:16px 22px; font-weight:600; display:flex; align-items:center; gap:10px}
+  details.ai summary::-webkit-details-marker{display:none}
+  details.ai summary::before{content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px;
+    background:var(--accent-soft); color:var(--accent); font-weight:700; flex:none}
+  details.ai[open] summary::before{content:"–"}
+  details.ai .body{padding:0 22px 20px}
+  .fix{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:12px 0; border-top:1px dashed var(--line); font-size:15px}
+  .fix:first-child{border-top:0}
+  .tag{font-size:12px; font-weight:700; border-radius:6px; padding:1px 8px; height:fit-content; white-space:nowrap}
+  .tag.bad{background:var(--warn-soft); color:var(--warn)}
+  .tag.good{background:var(--ok-soft); color:var(--ok)}
+  .disclaimer{font-size:13px; color:var(--warn); background:var(--warn-soft); border-radius:10px; padding:10px 14px; margin:0 0 22px}
+
+  /* method */
+  .flow{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; counter-reset:step}
+  .step{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px}
+  .step::before{counter-increment:step; content:counter(step); display:inline-grid; place-items:center; width:26px; height:26px;
+    border-radius:50%; background:var(--accent); color:#fff; font-weight:700; font-size:13px; margin-bottom:8px}
+  .step b{display:block; margin-bottom:4px}
+  .step span{font-size:14px; color:var(--ink-2); line-height:1.6}
+
+  footer{padding:36px 0 56px; border-top:1px solid var(--line); color:var(--ink-2); font-size:14px}
+  footer .wrap{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px}
+
+  /* lightbox */
+  .lb{position:fixed; inset:0; background:rgba(15,17,20,.88); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+  .lb.on{display:flex}
+  .lb img{max-height:92vh; max-width:96vw; width:auto; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .lb button{position:absolute; top:14px; right:16px; background:rgba(255,255,255,.15); color:#fff; border:0; border-radius:8px;
+    font-size:22px; width:42px; height:42px; cursor:pointer}
+
+  @media (max-width:860px){
+    .grid2{grid-template-columns:1fr}
+    .grid2 > .media{order:-1}
+    .ov{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr 1fr}
+    .gallery{grid-template-columns:1fr 1fr}
   }
-  @media (max-width:420px){
+  @media (max-width:520px){
     .wrap{padding:0 16px}
-    header{padding-top:44px}
-    .s-card, .r-card{padding:18px}
-    .r-nums{gap:18px}
-    .r-num b{font-size:26px}
+    .hero{padding-top:36px; padding-bottom:24px}
+    .stats{grid-template-columns:1fr; gap:10px}
+    .stat{display:flex; align-items:baseline; gap:12px; padding:14px 16px}
+    .stat b{font-size:26px; min-width:96px}
+    .flow{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+    .bar nav a{padding:6px 8px; font-size:13px}
+    .card{padding:18px}
+    .eff-row{grid-template-columns:1fr}
+    .eff-arrow{transform:rotate(90deg); height:18px}
   }
 </style>
 </head>
 <body>
 
-<header class="wrap">
-  <div class="name">林 杰</div>
-  <h1>懂金融业务，会用 AI 把事情做完，<br>结果经得起核对。</h1>
-  <p class="lead">新加坡国立大学金融科技硕士在读，悉尼大学金融、会计双专业（GPA 专业前 4%）。实习经历覆盖京东、普华永道审计、券商与研究所。</p>
+<header class="bar">
+  <div class="wrap">
+    <a class="name" href="#top">林杰</a>
+    <nav aria-label="页面导航">
+      <a href="#overview">项目一览</a>
+      <a href="#p1">定投测算</a>
+      <a href="#p2">H 回 A 筛选</a>
+      <a href="#p3">京东运营</a>
+      <a href="#method">AI 协作方法</a>
+    </nav>
+  </div>
 </header>
 
-<main class="wrap">
-  <section>
-    <h2>核心优势</h2>
-    <div class="strengths">
-      <div class="s-card">
-        <div class="s-no">01</div>
-        <h3>懂业务</h3>
-        <p>金融、会计科班出身，做过审计、研究、投行和电商运营，知道业务规则从哪来、风险在哪。</p>
-      </div>
-      <div class="s-card">
-        <div class="s-no">02</div>
-        <h3>能落地</h3>
-        <p>把重复、耗时的工作交给 AI 去做：在京东把 30 余项日常运营流程改成 AI 自动执行，整体提效 80%。</p>
-      </div>
-      <div class="s-card">
-        <div class="s-no">03</div>
-        <h3>靠得住</h3>
-        <p>AI 会出错，所以每个结果都对账、回查原文；审计训练让我习惯“每个数字都要有出处”。</p>
+<main id="top">
+  <div class="wrap hero">
+    <div class="eyebrow">金融 × AI 落地</div>
+    <h1>把业务规则，变成能跑、能查、能复核的工具</h1>
+    <p class="lead">我借助 AI 编程工具，把金融与电商运营中的规则和流程做成可以直接使用的系统，并用测试、对账和原文核验管住 AI 的输出。</p>
+    <div class="meta">
+      <span class="chip">新加坡国立大学 · 金融科技硕士</span>
+      <span class="chip">悉尼大学 · 金融、会计双专业</span>
+      <span class="chip">京东 AI 产品运营</span>
+      <span class="chip">普华永道 审计</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>80%</b><span>京东 30 余项运营流程交给 AI 后的整体提效</span></div>
+      <div class="stat"><b>5 秒内</b><span>1 万个定投计划、60 万笔扣款整批测算完成</span></div>
+      <div class="stat"><b>0 差错</b><span>与标准答案逐项核对近千个数据点</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 项目一览 ============ -->
+  <section class="block" id="overview">
+    <div class="wrap">
+      <div class="sec-head"><h2>项目一览</h2></div>
+      <p class="sec-sub">每个项目都可以直接看效果：演示视频、建议书页面、可交互看板。</p>
+      <div class="ov">
+        <a class="ov-card" href="#p1">
+          <span class="ov-tag">基金运营 · 全栈工具</span>
+          <h3>公募基金定投排程与扣款测算工具</h3>
+          <p>把定投扣款规则做成运营人员能直接用的测算工具，结果可追溯、可复核。</p>
+          <div class="ov-nums"><div><b>0 差错</b><span>近千个数据点</span></div><div><b>5 秒内</b><span>60 万笔测算</span></div></div>
+          <span class="ov-go">看演示视频 ↓</span>
+        </a>
+        <a class="ov-card" href="#p2">
+          <span class="ov-tag">投行业务 · AI 研究</span>
+          <h3>H 回 A 客户筛选及拜访准备</h3>
+          <p>从 AI 和半导体港股里筛出值得拜访的回 A 标的，并完成拜访建议书。</p>
+          <div class="ov-nums"><div><b>22 页</b><span>拜访建议书</span></div><div><b>14 项</b><span>财务勾稽校验</span></div></div>
+          <span class="ov-go">看建议书页面 ↓</span>
+        </a>
+        <a class="ov-card" href="#p3">
+          <span class="ov-tag">电商运营 · AI 自动化</span>
+          <h3>京东 AI 产品运营</h3>
+          <p>把 30 余项重复运营流程交给 AI 批量执行，并自建经营看板追回流失商品。</p>
+          <div class="ov-nums"><div><b>80%</b><span>整体提效</span></div><div><b>85.9%</b><span>SKU 追回率</span></div></div>
+          <span class="ov-go">打开交互看板 ↓</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <section>
-    <h2>代表成果</h2>
-    <div class="results">
-      <div class="r-card">
-        <div>
-          <div class="r-meta">京东 · AI 产品运营实习 · 2026</div>
-          <h3>让 AI 接手日常运营流程</h3>
-          <p>促销设置、活动报名、信息变更等重复工作改由 AI 批量执行，人只做复核；同时搭建经营看板，帮团队追回流失商品、拓展新商家。</p>
+  <!-- ============ 项目一 ============ -->
+  <section class="block" id="p1">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">01</span><h2>公募基金定投排程与扣款测算工具</h2></div>
+      <p class="sec-sub">2026 年 10 月 · 独立负责 · AI 辅助全栈开发 <span class="chip">Python</span><span class="chip">Web 工作台</span><span class="chip">数据库存档</span></p>
+      <p class="oneline">把定投扣款规则做成运营人员能直接用、结果经得起复核的测算工具。</p>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>背景</h3>
+          <p>基金公司的运营人员要推演每个定投计划：每期哪天扣款（遇休市要顺延）、余额不够这期怎么办、累计投入和份额是多少。手工算容易出错，规则一改又要重算。</p>
+          <h3>我做了什么</h3>
+          <ul class="pts">
+            <li>用 Python 把扣款规则写成<strong>可配置的测算引擎</strong>：节假日顺延、余额不足当期跳过、按当日净值折算份额；新增扣款频率只需改配置，不动程序。</li>
+            <li>配套 Web 工作台：顺延期、余额不足期一眼可辨，首次缺钱自动提示并能定位到具体期次。</li>
+            <li>每次测算的参数与结果完整存档，可导出 CSV 追溯，便于复核与审计。</li>
+          </ul>
+          <h3>结果</h3>
+          <div class="kpis">
+            <div class="kpi"><b>~1000</b><span>个数据点与标准答案零差错</span></div>
+            <div class="kpi"><b>250+</b><span>项自动化测试全部通过</span></div>
+            <div class="kpi"><b>&lt; 5 秒</b><span>60 万笔扣款整批测算</span></div>
+          </div>
         </div>
-        <div class="r-nums">
-          <div class="r-num"><b>80%</b><span>整体提效</span></div>
-          <div class="r-num"><b>85.9%</b><span>商品追回率</span></div>
-        </div>
-      </div>
-      <div class="r-card">
-        <div>
-          <div class="r-meta">基金运营场景 · 求职笔试作品 · 2026</div>
-          <h3>基金定投扣款测算工具</h3>
-          <p>把定投扣款规则（遇节假日顺延、余额不足当期跳过等）做成运营人员可直接使用的测算工具，每次结果都可追溯、可复核。</p>
-        </div>
-        <div class="r-nums">
-          <div class="r-num"><b>0 差错</b><span>近千个数据点核对</span></div>
-          <div class="r-num"><b>5 秒内</b><span>算完 60 万笔扣款</span></div>
-        </div>
-      </div>
-      <div class="r-card">
-        <div>
-          <div class="r-meta">投行业务场景 · 华泰证券 AI 能力测评作品 · 2026</div>
-          <h3>港股公司回 A 股上市的客户筛选</h3>
-          <p>只用公开信息，从一批港股公司中筛出最值得拜访的一家，并完成拜访建议书；所有关键数字都回查了年报和交易所公告原文。</p>
-        </div>
-        <div class="r-nums">
-          <div class="r-num"><b>22 页</b><span>拜访建议书</span></div>
-          <div class="r-num"><b>14 项</b><span>数据交叉校验</span></div>
+        <div class="media">
+          <video src="assets/fde/demo.mp4" poster="assets/fde/demo-poster.jpg" width="1280" height="716" controls muted playsinline preload="metadata"></video>
+          <div class="cap">43 秒操作演示：载入计划 → 测算 → 顺延与余额不足标记 → 逐期解释 → 资金准备 → 导出 → 历史存档。演示数据为模拟数据，不涉及真实资金。</div>
         </div>
       </div>
+
+      <div class="gallery">
+        <figure><img src="assets/fde/02-p003-insufficient.jpg" width="1440" height="900" alt="测算工作台：余额不足提示" loading="lazy"><figcaption>余额不足自动预警：第 7 期缺口 1,000 元</figcaption></figure>
+        <figure><img src="assets/fde/03-p004-explanation.jpg" width="1440" height="900" alt="逐期解释：国庆顺延" loading="lazy"><figcaption>逐期解释：10 月 1 日休市，顺延至 10 月 8 日</figcaption></figure>
+        <figure><img src="assets/fde/01-p001.jpg" width="1440" height="1149" alt="计划表与汇总" loading="lazy"><figcaption>计划表与汇总：投入、份额、平均成本</figcaption></figure>
+        <figure><img src="assets/fde/05-input-error.jpg" width="1440" height="918" alt="非法输入提示" loading="lazy"><figcaption>输入有误时在界面上明确提示</figcaption></figure>
+        <figure><img src="assets/fde/06-history.jpg" width="1440" height="1235" alt="历史记录" loading="lazy"><figcaption>每次测算留档，可回看、可重新载入</figcaption></figure>
+        <figure><img class="tall" src="assets/fde/09-360.jpg" width="360" height="800" alt="手机端界面" loading="lazy"><figcaption>手机屏幕同样可用</figcaption></figure>
+      </div>
+
+      <details class="ai">
+        <summary>AI 是怎么用的：我发现并纠正的问题</summary>
+        <div class="body">
+          <div class="fix"><span class="tag bad">口径</span><span>早期设计把“应扣金额”和“实扣金额”混在一起：余额不足时这期到底记 3,000 还是 0？我把两者拆成两个字段，并写进 14 项设计决策逐条核对。</span></div>
+          <div class="fix"><span class="tag bad">性能</span><span>第一版 60 万笔测算用了 6.65 秒，超过 5 秒要求。先做性能剖析找到瓶颈，再改交易日查找方式；所有未达标的测试记录都保留，不挑好看的数字。</span></div>
+          <div class="fix"><span class="tag bad">边界</span><span>独立复核发现：一个很长的金额第一次能保存，再次载入时却被拒绝。修正判定规则后，补上“保存 → 再读取”结果必须一致的测试。</span></div>
+          <div class="fix"><span class="tag good">验证</span><span>除了对照标准答案，我另写了一套不依赖主程序的慢速算法，对 240 个随机计划逐行比对，确保不是“刚好对上样例”。</span></div>
+        </div>
+      </details>
     </div>
   </section>
 
-  <section>
-    <h2>我怎么用 AI 做事</h2>
-    <div class="how">
-      <div class="h-step"><b>1. 先把规则讲清楚</b><span>业务口径由我来定，不让 AI 凭“常识”自由发挥。</span></div>
-      <div class="h-step"><b>2. 让 AI 去执行</b><span>写代码、整理数据、做材料，速度交给 AI。</span></div>
-      <div class="h-step"><b>3. 每个结果都核对</b><span>对账、交叉检查、回查原文，出错的地方当场改掉。</span></div>
+  <!-- ============ 项目二 ============ -->
+  <section class="block" id="p2">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">02</span><h2>H 回 A 客户筛选及拜访准备（英诺赛科）</h2></div>
+      <p class="sec-sub">2026 年 11 月 · 华泰证券 AI 能力测评作品 <span class="chip">一手公告核验</span><span class="chip">多模型交叉审阅</span><span class="chip">AI Skill</span></p>
+      <p class="oneline">从 AI 和半导体港股里筛出一家值得拜访的回 A 标的，并备好拜访材料。</p>
+      <p class="disclaimer">说明：本项目为测评作品，全部基于公开信息，不代表华泰证券观点，也不是华泰证券的内部材料；页面中的机构标识已去除。</p>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>背景</h3>
+          <p>任务是找一家有 H 回 A（港股公司回到 A 股上市）潜力、值得投行拜访的公司。硬性条件：尚未在 A 股上市，且没有公告过 A 股发行计划。</p>
+          <h3>我做了什么</h3>
+          <ul class="pts">
+            <li><strong>一手核验</strong>：写 Python 脚本批量检索港交所披露易公告，逐家核查候选公司，排除 5 家已公告回 A 的公司；并用已知已公告的公司做对照，确认检索本身有效。</li>
+            <li><strong>数据先校验再出图</strong>：财务数据先写入底稿，通过 14 项勾稽校验（如股本合计、研发人员占比、自由现金流）后再生成 PPT。</li>
+            <li><strong>交叉审阅</strong>：引入第二个 AI 模型逐页挑错，再让 8 个 AI 子代理并行回查年报、公告原文并标注页码。</li>
+            <li><strong>经验沉淀</strong>：把整套流程封装为可复用的 AI Skill，换个行业可以直接调用。</li>
+          </ul>
+          <h3>结果</h3>
+          <div class="kpis">
+            <div class="kpi"><b>22 页</b><span>拜访建议书</span></div>
+            <div class="kpi"><b>5 家</b><span>已公告回 A 的公司被排除</span></div>
+            <div class="kpi"><b>8 个</b><span>AI 子代理并行核验</span></div>
+          </div>
+        </div>
+        <div class="media">
+          <img src="assets/hk/p04.jpg" width="1400" height="990" alt="筛选思路：五步漏斗" data-zoom>
+          <div class="cap">筛选思路：从行业候选池到唯一推荐标的的五步漏斗（点击放大）</div>
+        </div>
+      </div>
+
+      <div class="gallery slides">
+        <figure><img src="assets/hk/p03.jpg" width="1400" height="990" alt="执行摘要" loading="lazy"><figcaption>执行摘要：推荐理由与下一步</figcaption></figure>
+        <figure><img src="assets/hk/p05.jpg" width="1400" height="990" alt="候选筛选评分" loading="lazy"><figcaption>6 家入围评分与硬性排除</figcaption></figure>
+        <figure><img src="assets/hk/p07.jpg" width="1400" height="990" alt="公司概况" loading="lazy"><figcaption>公司概况与关键经营指标</figcaption></figure>
+        <figure><img src="assets/hk/p10.jpg" width="1400" height="990" alt="路径判断" loading="lazy"><figcaption>回 A 路径判断：直接发行 A 股</figcaption></figure>
+        <figure><img src="assets/hk/p11.jpg" width="1400" height="990" alt="初步可行性" loading="lazy"><figcaption>上市条件逐项对照与待核事项</figcaption></figure>
+        <figure><img src="assets/hk/p13.jpg" width="1400" height="990" alt="风险" loading="lazy"><figcaption>主要风险与待核实事项</figcaption></figure>
+      </div>
+
+      <details class="ai">
+        <summary>AI 是怎么用的：我发现并纠正的问题</summary>
+        <div class="body">
+          <div class="fix"><span class="tag bad">过期数据</span><span>AI 第一稿用了搜索到的旧股价快照，市值写成 279–402 亿港元。改为取当日收盘价并与公司月报表股本核对，更正为约 250 亿港元。</span></div>
+          <div class="fix"><span class="tag bad">口径</span><span>“预计市值”不能直接拿港股市值去套上市标准，必须按发行价乘以发行后总股本论证。全文改为不下“已满足”的确定性结论。</span></div>
+          <div class="fix"><span class="tag bad">遗漏</span><span>第一稿只写了一次配售、漏掉第二次，研发数据写成“未取得”。回到年报原文补齐，并逐条标注页码。</span></div>
+          <div class="fix"><span class="tag good">不盲从</span><span>第二个模型认为“未公告 A 股计划”不是题目要求。我回看题面原文确认这是硬性条件，没有采纳这条意见。</span></div>
+        </div>
+      </details>
     </div>
-    <p class="note">保密说明：涉及实习单位和招聘考试的内容，本页只展示公开的成果与数字，不展示任何内部数据、文件、题目或界面。</p>
+  </section>
+
+  <!-- ============ 项目三 ============ -->
+  <section class="block" id="p3">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">03</span><h2>京东 · AI 产品运营</h2></div>
+      <p class="sec-sub">2026 年 5 月 – 9 月 · 实习 <span class="chip">流程自动化</span><span class="chip">经营看板</span><span class="chip">招商工作台</span></p>
+      <p class="oneline">把重复的运营流程交给 AI 执行，人只做判断和复核。</p>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>背景</h3>
+          <p>组里每天有大量重复的促销设置、报名、填报和邮件类流程，商品被其他部门迁走后也很难追回，人工处理慢且容易漏。</p>
+          <h3>我做了什么</h3>
+          <ul class="pts">
+            <li><strong>运营 AI 化</strong>：把自营与 POP 两类业务的 30 余项高频流程改为 AI 自动批量执行，并反馈结果与异常；沉淀 AI 运营手册供全组使用。
+              <div class="chips-row">
+                <span class="chip">多阶梯赠品促销</span><span class="chip">地区限时促销</span><span class="chip">官补报名</span><span class="chip">热销填报</span>
+                <span class="chip">寻源报价</span><span class="chip">评论合并</span><span class="chip">主体变更</span><span class="chip">促销设置</span>
+              </div>
+            </li>
+            <li><strong>数据看板</strong>：独立搭建 SKU 迁出追回看板，自动汇总每天的迁出记录，按接收人排出追回优先级，标出跨部门、大额单品等风险，并一键生成沟通话术。</li>
+            <li><strong>招商工作台</strong>：搭建转化漏斗、地区筛选、一商一策的招商工作台，并配备 AI 助手供全组使用。</li>
+          </ul>
+          <h3>结果</h3>
+          <div class="kpis">
+            <div class="kpi"><b>80%</b><span>运营流程整体提效</span></div>
+            <div class="kpi"><b>85.9%</b><span>SKU 追回率（1,360 条记录）</span></div>
+            <div class="kpi"><b>60+ 家</b><span>3 周新建联批文新商家</span></div>
+          </div>
+        </div>
+        <div class="media">
+          <a href="demos/sku-recall.html" target="_blank" rel="noopener" class="demo-link">
+            <img src="assets/jd/sku-overview.jpg" width="1440" height="900" alt="SKU 迁出追回看板演示版">
+            <span class="demo-btn">打开可交互演示 →</span>
+          </a>
+          <div class="cap">SKU 迁出追回看板演示版：功能与实际使用版本一致；人员、部门、品牌、金额全部为程序生成的虚构数据。</div>
+        </div>
+      </div>
+
+      <div class="eff">
+        <div class="eff-title">单个流程耗时对比（以邮件类流程为例）</div>
+        <div class="eff-row">
+          <div class="eff-box old"><b>传统人工</b><span>约 1.5–2 小时</span></div>
+          <div class="eff-arrow" aria-hidden="true">→</div>
+          <div class="eff-box ai"><b>AI 执行</b><span>约 20 分钟</span></div>
+          <div class="eff-arrow" aria-hidden="true">→</div>
+          <div class="eff-box chk"><b>人工复核</b><span>约 5 分钟</span></div>
+        </div>
+        <div class="eff-note">单个流程耗时缩短约 72%–79%；AI 负责执行，最后一步由人把关。</div>
+      </div>
+
+      <div class="gallery">
+        <figure><img src="assets/jd/sku-overview.jpg" width="1440" height="900" alt="看板总览" loading="lazy"><figcaption>总览：关键指标、风险提示、追回结论自动生成</figcaption></figure>
+        <figure><img src="assets/jd/sku-table.jpg" width="1440" height="900" alt="按接收人汇总" loading="lazy"><figcaption>按接收人排优先级，记录跟进状态与备注</figcaption></figure>
+        <figure><img src="assets/jd/sku-talk.jpg" width="1440" height="900" alt="一键生成沟通话术" loading="lazy"><figcaption>一键生成沟通话术和 SKU 清单</figcaption></figure>
+      </div>
+
+      <details class="ai">
+        <summary>这个看板是怎么设计的</summary>
+        <div class="body">
+          <div class="fix"><span class="tag good">合规</span><span>数据只存在使用者自己的浏览器里，不上传任何服务器；页面带水印，提醒不要外传。</span></div>
+          <div class="fix"><span class="tag good">耐用</span><span>按表头名称读取底表，系统导出的表格加列、换列顺序都不影响使用；同一天同一个 SKU 重复导入不会重复计数。</span></div>
+          <div class="fix"><span class="tag good">可扩展</span><span>拆成数据源、解析、计算、展示四层。以后要放到服务器上给全组用，只需换掉数据源这一层，其余不动。</span></div>
+          <div class="fix"><span class="tag good">能落地</span><span>不只给数字，还直接给结论和下一步：先追谁、哪些要跨部门协调、跟对方怎么说。</span></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 方法 ============ -->
+  <section class="block" id="method">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">04</span><h2>我怎么和 AI 协作</h2></div>
+      <p class="sec-sub">AI 写得快，但会犯错。我的做法是先定规则，再让结果经得起核对。</p>
+      <div class="flow">
+        <div class="step"><b>拆规则</b><span>把业务口径逐条写成手册，AI 开工前先读，不靠它的“行业常识”。</span></div>
+        <div class="step"><b>AI 生成</b><span>代码、数据底稿、PPT 由 AI 起草，我定结构和取舍。</span></div>
+        <div class="step"><b>自动校验</b><span>测试、勾稽断言、对标准答案；不过关不进下一步。</span></div>
+        <div class="step"><b>交叉审阅</b><span>换一个模型挑错，意见先核实再采纳。</span></div>
+        <div class="step"><b>回到原文</b><span>关键数字回查一手文件并标注出处，失败记录也保留。</span></div>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="wrap">
-  联系方式：<a href="mailto:Jlin9426@126.com">Jlin9426@126.com</a>
+<footer>
+  <div class="wrap">
+    <span>林杰 · <a href="mailto:Jlin9426@126.com">Jlin9426@126.com</a></span>
+    <span>最后更新：2026 年 11 月 · 本页由我与 AI 编程工具协作搭建</span>
+  </div>
 </footer>
 
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="查看大图">
+  <button type="button" aria-label="关闭">×</button>
+  <img alt="">
+</div>
+
+<script>
+  (function () {
+    var lb = document.getElementById('lb'), big = lb.querySelector('img');
+    function open(src, alt) { big.src = src; big.alt = alt || ''; lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
+    function close() { lb.classList.remove('on'); big.removeAttribute('src'); document.body.style.overflow = ''; }
+    document.querySelectorAll('.gallery img, img[data-zoom]').forEach(function (img) {
+      img.addEventListener('click', function () { open(img.currentSrc || img.src, img.alt); });
+    });
+    lb.addEventListener('click', function (e) { if (e.target !== big) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    // highlight the nav item of the section in view
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bar nav a'));
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      document.querySelectorAll('section.block').forEach(function (s) { io.observe(s); });
+    }
+  })();
+</script>
 </body>
 </html>
