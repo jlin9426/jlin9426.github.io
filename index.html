@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>林杰 · 个人简介</title>
+<meta name="description" content="林杰：懂金融业务，会用 AI 把事情做完，结果经得起核对。">
+<style>
+  :root{
+    --bg:#f6f4ef; --paper:#ffffff; --ink:#1b1f24; --ink-2:#4a525c; --ink-3:#7a828c;
+    --line:#e3dfd6; --accent:#8c1d2f; --accent-soft:#f6e9eb;
+    --radius:16px; --maxw:960px;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.7; font-size:16px}
+  a{color:var(--accent)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px}
+
+  header{padding-top:64px; padding-bottom:12px}
+  .name{font-size:15px; font-weight:700; letter-spacing:.2em; color:var(--accent)}
+  h1{font-size:clamp(28px,5.2vw,42px); line-height:1.3; margin:12px 0 14px}
+  .lead{font-size:clamp(16px,2.3vw,18px); color:var(--ink-2); margin:0; max-width:640px}
+
+  section{padding:40px 0 8px}
+  h2{font-size:clamp(20px,3vw,24px); margin:0 0 18px; display:flex; align-items:center; gap:10px}
+  h2::before{content:""; width:4px; height:1.05em; background:var(--accent); border-radius:2px}
+
+  /* strengths */
+  .strengths{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .s-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
+  .s-no{font-size:13px; font-weight:700; color:var(--accent)}
+  .s-card h3{font-size:19px; line-height:1.4; margin:6px 0 8px}
+  .s-card p{margin:0; color:var(--ink-2); font-size:15px}
+
+  /* results */
+  .results{display:grid; gap:14px}
+  .r-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+    display:grid; grid-template-columns:1fr auto; gap:8px 28px; align-items:center}
+  .r-meta{font-size:13px; color:var(--ink-3); margin-bottom:4px}
+  .r-card h3{font-size:19px; margin:0 0 6px; line-height:1.4}
+  .r-card p{margin:0; color:var(--ink-2); font-size:15px}
+  .r-nums{display:flex; gap:24px}
+  .r-num b{display:block; font-size:30px; line-height:1.15; color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .r-num span{display:block; font-size:13px; color:var(--ink-2); white-space:nowrap}
+
+  /* how */
+  .how{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .h-step{background:var(--accent-soft); border-radius:var(--radius); padding:20px 22px}
+  .h-step b{display:block; font-size:17px; color:var(--accent); margin-bottom:4px}
+  .h-step span{font-size:15px; color:var(--ink-2)}
+
+  .note{margin-top:28px; font-size:14px; color:var(--ink-3); border-top:1px solid var(--line); padding-top:16px}
+  footer{padding:28px 0 56px; color:var(--ink-2); font-size:15px}
+
+  @media (max-width:760px){
+    .strengths, .how{grid-template-columns:1fr}
+    .r-card{grid-template-columns:1fr}
+    .r-nums{margin-top:8px}
+  }
+  @media (max-width:420px){
+    .wrap{padding:0 16px}
+    header{padding-top:44px}
+    .s-card, .r-card{padding:18px}
+    .r-nums{gap:18px}
+    .r-num b{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="name">林 杰</div>
+  <h1>懂金融业务，会用 AI 把事情做完，<br>结果经得起核对。</h1>
+  <p class="lead">新加坡国立大学金融科技硕士在读，悉尼大学金融、会计双专业（GPA 专业前 4%）。实习经历覆盖京东、普华永道审计、券商与研究所。</p>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>核心优势</h2>
+    <div class="strengths">
+      <div class="s-card">
+        <div class="s-no">01</div>
+        <h3>懂业务</h3>
+        <p>金融、会计科班出身，做过审计、研究、投行和电商运营，知道业务规则从哪来、风险在哪。</p>
+      </div>
+      <div class="s-card">
+        <div class="s-no">02</div>
+        <h3>能落地</h3>
+        <p>把重复、耗时的工作交给 AI 去做：在京东把 30 余项日常运营流程改成 AI 自动执行，整体提效 80%。</p>
+      </div>
+      <div class="s-card">
+        <div class="s-no">03</div>
+        <h3>靠得住</h3>
+        <p>AI 会出错，所以每个结果都对账、回查原文；审计训练让我习惯“每个数字都要有出处”。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>代表成果</h2>
+    <div class="results">
+      <div class="r-card">
+        <div>
+          <div class="r-meta">京东 · AI 产品运营实习 · 2026</div>
+          <h3>让 AI 接手日常运营流程</h3>
+          <p>促销设置、活动报名、信息变更等重复工作改由 AI 批量执行，人只做复核；同时搭建经营看板，帮团队追回流失商品、拓展新商家。</p>
+        </div>
+        <div class="r-nums">
+          <div class="r-num"><b>80%</b><span>整体提效</span></div>
+          <div class="r-num"><b>85.9%</b><span>商品追回率</span></div>
+        </div>
+      </div>
+      <div class="r-card">
+        <div>
+          <div class="r-meta">基金运营场景 · 求职笔试作品 · 2026</div>
+          <h3>基金定投扣款测算工具</h3>
+          <p>把定投扣款规则（遇节假日顺延、余额不足当期跳过等）做成运营人员可直接使用的测算工具，每次结果都可追溯、可复核。</p>
+        </div>
+        <div class="r-nums">
+          <div class="r-num"><b>0 差错</b><span>近千个数据点核对</span></div>
+          <div class="r-num"><b>5 秒内</b><span>算完 60 万笔扣款</span></div>
+        </div>
+      </div>
+      <div class="r-card">
+        <div>
+          <div class="r-meta">投行业务场景 · 华泰证券 AI 能力测评作品 · 2026</div>
+          <h3>港股公司回 A 股上市的客户筛选</h3>
+          <p>只用公开信息，从一批港股公司中筛出最值得拜访的一家，并完成拜访建议书；所有关键数字都回查了年报和交易所公告原文。</p>
+        </div>
+        <div class="r-nums">
+          <div class="r-num"><b>22 页</b><span>拜访建议书</span></div>
+          <div class="r-num"><b>14 项</b><span>数据交叉校验</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>我怎么用 AI 做事</h2>
+    <div class="how">
+      <div class="h-step"><b>1. 先把规则讲清楚</b><span>业务口径由我来定，不让 AI 凭“常识”自由发挥。</span></div>
+      <div class="h-step"><b>2. 让 AI 去执行</b><span>写代码、整理数据、做材料，速度交给 AI。</span></div>
+      <div class="h-step"><b>3. 每个结果都核对</b><span>对账、交叉检查、回查原文，出错的地方当场改掉。</span></div>
+    </div>
+    <p class="note">保密说明：涉及实习单位和招聘考试的内容，本页只展示公开的成果与数字，不展示任何内部数据、文件、题目或界面。</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  联系方式：<a href="mailto:Jlin9426@126.com">Jlin9426@126.com</a>
+</footer>
+
+</body>
+</html>
